@@ -1,0 +1,11 @@
+# Bug log
+| # | Found | Bug | Status |
+|---|-------|-----|--------|
+| 1 | v0.1 | Mobile: page overflowed sideways, columns cut off | Fixed v0.2 (hide sparkline/name on small screens, scroll wrappers) |
+| 2 | v0.1 | Signals shown in English inside Hebrew UI | Fixed v0.2 |
+| 3 | v0.1 | Chart date labels ("Dec 25") ambiguous | Fixed v0.2 (shows Dec 2025) |
+| 4 | v0.2 | Yahoo blocks requests without a browser User-Agent (429) | Handled in fetch_data.py |
+| 5 | v0.2 | Stooq needs a JS challenge, unusable | Not used |
+| 6 | v0.2 | none found in v0.3 test run, 8/8 selftest | ok |
+Open/known: sentiment is a simple word count on headlines (weak); data is delayed; no auto-test of scheduled refresh until hosted.
+Self-test: open index.html?selftest, result is shown in the page title (8 PASS in v0.2).

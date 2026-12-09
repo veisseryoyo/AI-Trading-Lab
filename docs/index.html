@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>חדר מסחר | Trading Room</title>
+<style>
+:root{--bg:#0b0f17;--card:#131a26;--card2:#1a2333;--line:#243049;--tx:#e8edf5;--mut:#8b98b0;--up:#22c55e;--dn:#ef4444;--ac:#4f8cff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+h1{font-size:18px;margin:0}.badge{background:#3b2f0b;color:#fbbf24;border:1px solid #6b5313;border-radius:20px;padding:3px 10px;font-size:12px}
+.sub{color:var(--mut);font-size:12px}
+main{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;padding:16px 20px;max-width:1300px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);padding:10px}.hm{display:none}header{padding:10px 12px}.big{font-size:20px}td,th{padding:6px 3px}}
+.scroll{overflow-x:auto}.tr{align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h2{font-size:14px;margin:0 0 10px;color:var(--mut);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px}th{color:var(--mut);font-weight:500;font-size:12px;text-align:start;padding:6px}
+td{padding:8px 6px;border-top:1px solid var(--line)}tr.row{cursor:pointer}tr.row:hover,tr.sel{background:var(--card2)}
+.up{color:var(--up)}.dn{color:var(--dn)}.num{direction:ltr;text-align:end;font-variant-numeric:tabular-nums}
+canvas{width:100%;height:200px;display:block}
+.spark{width:90px;height:28px;display:block}
+.pill{display:inline-block;border-radius:10px;padding:2px 8px;font-size:11px}
+.pos{background:#0f2e1c;color:var(--up)}.neg{background:#33141a;color:var(--dn)}.neu{background:#222b3c;color:var(--mut)}
+.news a{color:var(--tx);text-decoration:none;font-size:13px}.news a:hover{text-decoration:underline}.news li{padding:6px 0;border-top:1px solid var(--line);list-style:none}
+ul{margin:0;padding:0}
+button,input,select{font:inherit;background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+button{cursor:pointer}button.buy{background:#12361f;border-color:#1f6b3a}button.sell{background:#3a1519;border-color:#7a2a31}button:hover{filter:brightness(1.2)}
+.tr{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.tr input{width:80px}.tr input.why{flex:1;min-width:140px}
+.big{font-size:26px;font-weight:700}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sig{border-inline-start:3px solid var(--ac);padding:4px 10px;margin:6px 0;font-size:13px;background:var(--card2);border-radius:6px}
+.learn{border-bottom:1px dotted var(--mut);cursor:help}
+.right{display:flex;flex-direction:column;gap:16px}
+.note{font-size:11px;color:var(--mut);padding:0 20px 20px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>📈 חדר מסחר <span class="sub">שלב 1: דשבורד</span></h1><div class="sub" id="upd">טוען…</div></div>
+  <span class="badge">כסף דמה בלבד · לימוד</span>
+</header>
+<main>
+  <section class="card" style="grid-column:1/-1;display:none" id="signals"><h2>🔔 סיגנלים של היום (משהו קורה כאן)</h2><div id="sigList"></div></section>
+  <div class="right">
+    <section class="card"><h2>רשימת מעקב</h2>
+      <div class=scroll><table><thead><tr><th>מניה</th><th class="num">מחיר</th><th class="num">שינוי</th><th><span class="learn" title="נפח מסחר ביחס לממוצע 20 ימים. מעל 1.8 נחשב חריג.">נפח</span></th><th><span class="learn" title="ניקוד פשוט לפי מילים בכותרות החדשות. אינו תחזית.">סנטימנט</span></th><th class="hm">30 יום</th></tr></thead>
+      <tbody id="wl"></tbody></table></div></section>
+    <section class="card"><h2 id="chTitle">גרף</h2><canvas id="chart"></canvas>
+      <div class="tr"><input id="qty" type="number" min="1" value="1" aria-label="כמות"><input id="why" class="why" placeholder="למה? (יומן החלטות)">
+      <button class="buy" id="bBuy">קנה (דמה)</button><button class="sell" id="bSell">מכור (דמה)</button></div>
+      <div class="sub" id="msg" style="margin-top:6px"></div></section>
+    <section class="card"><h2 id="nTitle">חדשות</h2><ul class="news" id="news"></ul></section>
+  </div>
+  <div class="right">
+    <section class="card"><h2>תיק כסף דמה</h2>
+      <div class="grid2"><div><div class="sub">שווי כולל</div><div class="big num" id="total"></div></div><div><div class="sub">רווח / הפסד</div><div class="big num" id="pl"></div></div></div>
+      <div class="sub" style="margin-top:6px">מזומן: <span id="cash" class="num"></span> · <button id="reset" style="padding:2px 8px;font-size:12px">איפוס</button></div>
+      <div class=scroll><table style="margin-top:10px"><thead><tr><th>מניה</th><th class="num">כמות</th><th class="num">עלות ממוצעת</th><th class="num">רווח/הפסד</th></tr></thead><tbody id="pos"></tbody></table></div></section>
+    <section class="card"><h2>יומן החלטות</h2><table><tbody id="log"></tbody></table><div class="sub" id="logEmpty">עוד אין עסקאות. כתוב "למה" לפני כל עסקה, ובדוק אחר כך מי צדק.</div></section>
+  </div>
+</main>
+<div class="note">נתונים מתעכבים ועשויים להיות שגויים. זה כלי לימוד ולא ייעוץ השקעות. אין כאן כסף אמיתי.</div>
+<script>
+const START=100000, KEY="tradingroom.v1";
+let D=null, sel=null;
+const $=id=>document.getElementById(id);
+const fmt=(n,d=2)=>n.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const usd=n=>(n<0?"-":"")+"$"+fmt(Math.abs(n));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s.cash==="number")return s}catch(e){}return{cash:START,pos:{},log:[]}}
+let P=load(); const save=()=>localStorage.setItem(KEY,JSON.stringify(P));
+function spark(c,vals,col){const x=c.getContext("2d"),w=c.width=180,h=c.height=56;x.clearRect(0,0,w,h);
+ const mn=Math.min(...vals),mx=Math.max(...vals)||1;x.strokeStyle=col;x.lineWidth=2;x.beginPath();
+ vals.forEach((v,i)=>{const px=i/(vals.length-1)*w,py=h-4-(v-mn)/((mx-mn)||1)*(h-8);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
+function chart(vals,dates){const c=$("chart"),r=devicePixelRatio||1,W=c.clientWidth,H=200;c.width=W*r;c.height=H*r;const x=c.getContext("2d");x.scale(r,r);x.clearRect(0,0,W,H);
+ const mn=Math.min(...vals),mx=Math.max(...vals),pad=36,col=vals.at(-1)>=vals[0]?"#22c55e":"#ef4444";
+ const X=i=>pad+(W-pad-6)*i/(vals.length-1),Y=v=>H-18-(v-mn)/((mx-mn)||1)*(H-30);
+ x.fillStyle="#8b98b0";x.font="11px system-ui";x.strokeStyle="#243049";x.lineWidth=1;
+ for(let i=0;i<4;i++){const v=mn+(mx-mn)*i/3,y=Y(v);x.beginPath();x.moveTo(pad,y);x.lineTo(W,y);x.stroke();x.fillText(fmt(v,0),0,y+4)}
+ x.beginPath();vals.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.strokeStyle=col;x.lineWidth=2;x.stroke();
+ x.lineTo(X(vals.length-1),H-18);x.lineTo(X(0),H-18);x.fillStyle=col+"22";x.fill();
+ x.fillStyle="#8b98b0";x.fillText(new Date(dates[0]*1000).toLocaleDateString("en-GB",{month:"short",year:"numeric"}),pad,H-3);
+ const e=new Date(dates.at(-1)*1000).toLocaleDateString("en-GB",{month:"short",year:"numeric"});x.fillText(e,W-40,H-3)}
+function senti(s){return s>0?'<span class="pill pos">חיובי</span>':s<0?'<span class="pill neg">שלילי</span>':'<span class="pill neu">ניטרלי</span>'}
+function renderWL(){const b=$("wl");b.innerHTML="";
+ for(const [t,s] of Object.entries(D.stocks)){const tr=document.createElement("tr");tr.className="row"+(t===sel?" sel":"");
+  const cls=s.changePct>=0?"up":"dn";
+  tr.innerHTML=`<td><b>${t}</b><div class="sub hm">${esc(s.name)}</div></td><td class="num">${fmt(s.price)}</td><td class="num ${cls}">${s.changePct>0?"+":""}${s.changePct}%</td><td class="num">${s.volRatio}x</td><td>${senti(s.sentiment)}</td><td class="hm"><canvas class="spark"></canvas></td>`;
+  tr.onclick=()=>select(t);b.appendChild(tr);
+  const v=s.closes.slice(-30);spark(tr.querySelector("canvas"),v,v.at(-1)>=v[0]?"#22c55e":"#ef4444")}}
+function select(t){sel=t;const s=D.stocks[t];const ma=a=>s.closes.slice(-a).reduce((x,y)=>x+y,0)/Math.min(a,s.closes.length);$("chTitle").textContent=`${t} · ${fmt(s.price)}$ · ממוצע 50 יום ${fmt(ma(50))} · ${s.price>ma(50)?'מעל':'מתחת'} הממוצע`;chart(s.closes,s.dates);
+ $("nTitle").textContent=`חדשות על ${t}`;$("news").innerHTML=s.news.length?s.news.map(n=>`<li><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a> ${senti(n.s)}</li>`).join(""):"<li class=sub>אין חדשות כרגע</li>";
+ renderWL()}
+const STXT={volume:g=>`נפח מסחר חריג: פי ${g.v} מהממוצע`,move:g=>`תנועה חריגה: ${g.v>0?'+':''}${g.v}% (${g.z} סטיות תקן)`,news:g=>g.v>0?'כותרות חדשות בעיקר חיוביות':'כותרות חדשות בעיקר שליליות'};
+const DEVIL={volume:'נפח גבוה יכול להיות פשוט יום של דוחות או חדשות שכבר השתקפו במחיר. זה לא אומר שהמחיר ימשיך.',move:'תנועות חדות נוטות לפעמים לחזור אחורה. זה לא אומר שהמגמה תימשך.',news:'כותרות הן ניקוד של מילים בלבד, בלי הבנה של ההקשר. ייתכן שהחדשות כבר במחיר.'};
+function renderSignals(){const all=[];for(const [t,s] of Object.entries(D.stocks))for(const g of s.signals)all.push([t,g]);
+ $("signals").style.display=all.length?"block":"none";
+ $("sigList").innerHTML=all.map(([t,g])=>`<div class="sig"><b>${t}</b> · ${esc(STXT[g.type]?STXT[g.type](g):g.text)} · ביטחון ${g.level}%<div class="sub">😈 עורך דין השטן: ${DEVIL[g.type]||""}</div><div class="sub">זה סיגנל לבדיקה, לא המלצה לקנות.</div></div>`).join("")}
+function renderPortfolio(){let inv=0,rows="";
+ for(const [t,p] of Object.entries(P.pos)){const px=D.stocks[t]?.price??p.avg,val=px*p.qty,pl=(px-p.avg)*p.qty;inv+=val;
+  rows+=`<tr><td><b>${t}</b></td><td class="num">${p.qty}</td><td class="num">${fmt(p.avg)}</td><td class="num ${pl>=0?"up":"dn"}">${usd(pl)}</td></tr>`}
+ $("pos").innerHTML=rows||'<tr><td colspan=4 class="sub">אין פוזיציות</td></tr>';
+ const tot=P.cash+inv;$("total").textContent=usd(tot);const pl=tot-START;$("pl").textContent=usd(pl);$("pl").className="big num "+(pl>=0?"up":"dn");$("cash").textContent=usd(P.cash);
+ $("log").innerHTML=P.log.slice().reverse().slice(0,30).map(l=>`<tr><td>${new Date(l.t).toLocaleDateString("he-IL")}</td><td class="${l.side==="buy"?"up":"dn"}">${l.side==="buy"?"קנה":"מכר"} ${l.qty} ${esc(l.sym)} ב-${fmt(l.px)}</td><td class="sub">${esc(l.why||"")}</td></tr>`).join("");
+ $("logEmpty").style.display=P.log.length?"none":"block"}
+function trade(side){if(!sel)return;const q=Math.floor(+$("qty").value),px=D.stocks[sel].price,m=$("msg");
+ if(!(q>=1)){m.textContent="כמות לא תקינה";return}
+ if(side==="buy"){if(q*px>P.cash){m.textContent="אין מספיק כסף דמה";return}
+  const p=P.pos[sel]||{qty:0,avg:0};p.avg=(p.avg*p.qty+px*q)/(p.qty+q);p.qty+=q;P.pos[sel]=p;P.cash-=q*px}
+ else{const p=P.pos[sel];if(!p||p.qty<q){m.textContent="אין לך מספיק מניות למכירה";return}
+  p.qty-=q;P.cash+=q*px;if(!p.qty)delete P.pos[sel]}
+ P.log.push({t:Date.now(),side,sym:sel,qty:q,px,why:$("why").value.trim()});save();$("why").value="";m.textContent="בוצע (כסף דמה)";renderPortfolio()}
+$("bBuy").onclick=()=>trade("buy");$("bSell").onclick=()=>trade("sell");
+$("reset").onclick=()=>{if(confirm("לאפס את תיק הדמה?")){P={cash:START,pos:{},log:[]};save();renderPortfolio()}};
+addEventListener("resize",()=>{if(D&&sel)chart(D.stocks[sel].closes,D.stocks[sel].dates)});
+fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{D=d;
+ $("upd").textContent="עודכן: "+new Date(d.updated).toLocaleString("he-IL")+" · נתונים מושהים";
+ renderSignals();select(Object.keys(d.stocks)[0]);renderPortfolio()}).catch(()=>{$("upd").textContent="שגיאה בטעינת נתונים"});
+if(location.search.includes("selftest")){addEventListener("load",()=>setTimeout(()=>{const r=[];const ok=(n,c)=>r.push((c?"PASS ":"FAIL ")+n);
+ P={cash:START,pos:{},log:[]};select("AAPL");const px=D.stocks.AAPL.price;
+ $("qty").value=10;trade("buy");ok("buy cash",Math.abs(P.cash-(START-10*px))<.01);
+ $("qty").value=1e9;trade("buy");ok("overbuy blocked",P.pos.AAPL.qty===10);
+ $("qty").value=-3;trade("sell");ok("negative qty blocked",P.pos.AAPL.qty===10);
+ $("qty").value=11;trade("sell");ok("oversell blocked",P.pos.AAPL.qty===10);
+ $("qty").value=10;trade("sell");ok("sell all",!P.pos.AAPL&&Math.abs(P.cash-START)<.01);
+ $("qty").value=2.7;trade("buy");ok("fraction floors",P.pos.AAPL.qty===2);
+ $("why").value="<b>x</b>";$("qty").value=1;trade("buy");renderPortfolio();ok("xss escaped",!$("log").innerHTML.includes("<b>x"));
+ ok("total==start",Math.abs(parseFloat($("total").textContent.replace(/[$,]/g,""))-START)<.01);
+ P={cash:START,pos:{},log:[]};save();document.title=r.join(" | ")},800))}
+</script>
+</body></html>
