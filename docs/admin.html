@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0e14">
+<meta name="robots" content="noindex,nofollow">
+<title>ניהול | חדר מסחר</title>
+<style>
+/* design pass with unslop by Damir Sokolovsky (@heydamir), CC BY 4.0 */
+:root{--bg:#0a0e14;--card:#10151f;--card2:#161d2a;--line:#232c3c;--tx:#e9eef7;--mut:#8d9bb5;--up:#2dd47a;--dn:#ff5d6c;--ac:#5b8cff;--r:16px}
+*{box-sizing:border-box}
+body{margin:0;color:var(--tx);font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:var(--bg);min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 22px;border-bottom:1px solid var(--line)}
+h1{font-size:17px;margin:0}.sub{color:var(--mut);font-size:12px}
+.wrap{max-width:860px;margin:auto;padding:16px 22px 30px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card h2{font-size:13px;margin:0 0 12px;color:var(--mut);font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
+button,input{font:inherit;background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+button{cursor:pointer;transition:filter .15s}button:hover{filter:brightness(1.25)}
+button.buy{background:#0f3a24;border-color:#1f7a45}button.sell{background:#3d151b;border-color:#8a2d38}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.tile .l{color:var(--mut);font-size:12px}.tile .v{font-size:24px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+.tools{display:flex;gap:6px;flex-wrap:wrap}.tools button{font-size:12px;padding:5px 10px}
+.trade{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.empty{color:var(--mut);font-size:13px;padding:8px 0}
+#msg{font-size:12px;color:var(--mut);min-height:16px}
+.switch{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{display:inline-block;border-radius:10px;padding:2px 9px;font-size:11px;background:#222b3c;color:var(--mut)}
+.pill.on{background:#0d2c1c;color:var(--up)}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>ניהול חדר מסחר</h1><div class="sub">דף סודי. הגישה מותרת רק לחשבון הבעלים, וזה נאכף בכללי האבטחה של המסד.</div></div>
+  <button id="bAuth" style="font-size:12px;padding:5px 10px;white-space:nowrap">התחבר עם Google</button>
+</header>
+<div class="wrap" id="locked">
+  <section class="card"><div class="empty">התחבר עם חשבון הגוגל של הבעלים כדי לראות את הפאנל. חשבון אחר יקבל "אין גישה", גם אם מנחש את הכתובת.</div></section>
+</div>
+<div class="wrap" id="panel" style="display:none">
+  <div class="stats">
+    <div class="tile"><div class="l">משתמשים רשומים</div><div class="v" id="sMem">-</div></div>
+    <div class="tile"><div class="l">הזמנות פעילות</div><div class="v" id="sInv">-</div></div>
+    <div class="tile"><div class="l">מימושים</div><div class="v" id="sUse">-</div></div>
+  </div>
+  <section class="card"><h2>הרשמה</h2>
+    <div class="switch"><span>מימוש הזמנות למשתמשים חדשים <span class="pill" id="openPill">סגור</span></span><button id="bOpen">פתח / סגור</button></div>
+    <div class="sub" style="margin-top:8px">כשזה סגור, אף קוד הזמנה לא עובד, גם תקף. זה הבטחן הראשי.</div></section>
+  <section class="card"><h2><span>הזמנות</span><span class="tools"><button id="bRef">רענן</button></span></h2>
+    <div class="trade" style="margin-bottom:8px"><input id="invUses" type="number" min="1" max="50" value="1" style="width:70px" aria-label="שימושים"><span class="sub">שימושים</span><input id="invDays" type="number" min="1" max="365" value="7" style="width:70px" aria-label="ימים"><span class="sub">ימים לתוקף</span><button id="bNew" class="buy">צור הזמנה</button></div>
+    <div id="invList"></div></section>
+  <section class="card"><h2>משתמשים</h2><div id="memList"></div>
+    <div class="sub" style="margin-top:8px">מחיקת משתמש מסירה את הגישה שלו ומוחקת את התיק שלו מהענן. רק ספירות ואימיילים מוצגים כאן, שום תוכן של תיקים.</div></section>
+  <div id="msg"></div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const OWNER="veisseryoyo@gmail.com";
+const FB_CFG={apiKey:"AIzaSyAl6-0qloTCWFD-RgIR-WNuY7gvJ-yyn8A",authDomain:"ethereal-shine-390620.firebaseapp.com",projectId:"ethereal-shine-390620",storageBucket:"ethereal-shine-390620.firebasestorage.app",messagingSenderId:"947936030306",appId:"1:947936030306:web:7033d4cf6a150074e76b3b"};
+let fbDb=null,fbUser=null;
+firebase.initializeApp(FB_CFG);fbDb=firebase.firestore();
+firebase.auth().onAuthStateChanged(async u=>{fbUser=u||null;
+ if(u&&u.email===OWNER){$("bAuth").textContent="התנתק";$("locked").style.display="none";$("panel").style.display="flex";loadAll()}
+ else{$("bAuth").textContent="התחבר עם Google";$("locked").style.display="flex";$("panel").style.display="none";
+  if(u)$("locked").querySelector(".empty").textContent="החשבון "+u.email+" אינו חשבון הבעלים. אין גישה."}});
+$("bAuth").onclick=async()=>{if(fbUser)await firebase.auth().signOut();
+ else try{await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())}catch(e){}};
+function newCode(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(const x of crypto.getRandomValues(new Uint8Array(8)))s+=a[x%a.length];return s}
+async function loadAll(){
+ try{const c=await fbDb.doc("config/site").get();
+  if(!c.exists)await fbDb.doc("config/site").set({open:false});
+  const open=c.exists&&c.data().open===true;
+  $("openPill").textContent=open?"פתוח":"סגור";$("openPill").className="pill"+(open?" on":"")}catch(e){$("msg").textContent="config: "+e.message}
+ try{const q=await fbDb.collection("invites").get();
+  let uses=0,active=0;
+  $("invList").innerHTML=q.empty?'<div class="empty">עוד לא נוצרו הזמנות</div>':q.docs.map(d=>{const v=d.data();
+   uses+=v.uses||0;if(!v.revoked&&(v.uses||0)<(v.maxUses||1))active++;
+   const exp=v.expiresAt?new Date(v.expiresAt.toMillis()).toLocaleDateString("he-IL"):"-";
+   return `<div class="row"><span style="direction:ltr"><b>${esc(d.id)}</b><div class="sub">${v.uses||0}/${v.maxUses||1} שימושים · תוקף ${exp}${v.revoked?" · מבוטלת":""}</div></span><span class="tools"><button data-c="${esc(d.id)}" class="cp">העתק קישור</button><button data-c="${esc(d.id)}" class="rv sell">בטל</button></span></div>`}).join("");
+  $("sInv").textContent=active;$("sUse").textContent=uses;
+  $("invList").querySelectorAll(".cp").forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(location.origin+location.pathname.replace("admin.html","")+"app.html?invite="+b.dataset.c);$("msg").textContent="קישור הזמנה הועתק"});
+  $("invList").querySelectorAll(".rv").forEach(b=>b.onclick=async()=>{await fbDb.doc("invites/"+b.dataset.c).update({revoked:true});loadAll()})}
+ catch(e){$("msg").textContent="invites: "+e.message}
+ try{const m=await fbDb.collection("members").get();$("sMem").textContent=m.size;
+  $("memList").innerHTML=m.empty?'<div class="empty">עוד אין משתמשים רשומים</div>':m.docs.map(d=>{const v=d.data();
+   return `<div class="row"><span style="direction:ltr">${esc(d.id)}<div class="sub">הצטרף ${v.joinedAt?new Date(v.joinedAt).toLocaleDateString("he-IL"):"-"} · הזמנה ${esc(v.via||"-")}</div></span><button class="sell dm" data-e="${esc(d.id)}" data-u="${esc(v.uid||"")}">מחק משתמש</button></div>`}).join("");
+  $("memList").querySelectorAll(".dm").forEach(b=>b.onclick=async()=>{
+   if(!confirm("למחוק את המשתמש "+b.dataset.e+"? הגישה והתיק שלו יימחקו מהענן."))return;
+   await fbDb.doc("members/"+b.dataset.e).delete();
+   if(b.dataset.u)await fbDb.doc("users/"+b.dataset.u+"/data/portfolio").delete().catch(()=>{});
+   $("msg").textContent="המשתמש נמחק";loadAll()})}
+ catch(e){$("msg").textContent="members: "+e.message}}
+$("bNew").onclick=async()=>{const n=Math.max(1,Math.min(50,Math.floor(+$("invUses").value)||1)),days=Math.max(1,Math.min(365,Math.floor(+$("invDays").value)||7)),code=newCode();
+ try{await fbDb.doc("invites/"+code).set({createdBy:fbUser.uid,maxUses:n,uses:0,claimedBy:[],revoked:false,createdAt:Date.now(),expiresAt:new Date(Date.now()+days*864e5)});
+  $("msg").textContent="נוצרה הזמנה: "+code;loadAll()}catch(e){$("msg").textContent="יצירה נכשלה: "+e.message}};
+$("bOpen").onclick=async()=>{try{const d=await fbDb.doc("config/site").get(),open=!(d.exists&&d.data().open===true);
+ await fbDb.doc("config/site").set({open});loadAll()}catch(e){$("msg").textContent="שגיאה: "+e.message}};
+$("bRef").onclick=loadAll;
+</script>
+</body>
+</html>

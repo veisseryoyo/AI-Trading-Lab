@@ -68,6 +68,10 @@ canvas#bt{width:100%;height:150px;display:block}
     <div class="tile"><div class="l">מזומן דמה</div><div class="v" id="cash">-</div></div>
     <div class="tile"><div class="l">שינוי היום בתיק</div><div class="v" id="day">-</div></div>
   </div>
+  <section class="card" id="gate" style="display:none;margin-bottom:14px"><h2>חשבון ענן בהזמנה בלבד</h2>
+    <div class="sub" style="margin-bottom:8px">האתר עצמו פתוח לכולם בלי חשבון, והתיק נשמר בדפדפן. סנכרון הענן פתוח כרגע רק למי שיש קוד הזמנה.</div>
+    <div class="trade" style="margin-top:0"><input id="gateCode" placeholder="קוד הזמנה" style="direction:ltr;text-transform:uppercase"><button id="bClaim" class="buy">ממש הזמנה</button><button id="bNoCloud">המשך בלי ענן</button></div>
+    <div id="gateMsg" class="sub" style="margin-top:6px"></div></section>
   <div class="sigs" id="sigs"></div>
   <div class="cols">
     <div class="col">
@@ -79,7 +83,7 @@ canvas#bt{width:100%;height:150px;display:block}
       <section class="card"><h2>רשימת מעקב</h2><div class="scroll"><table><thead><tr><th>מניה</th><th class="num">מחיר</th><th class="num">שינוי</th><th><span class="learn" title="נפח מסחר ביחס לממוצע 20 ימים. מעל 1.8 נחשב חריג.">נפח</span></th><th><span class="learn" title="ניקוד פשוט לפי מילים בכותרות החדשות. אינו תחזית.">סנטימנט</span></th><th class="hm">30 יום</th></tr></thead><tbody id="wl"></tbody></table></div></section>
     </div>
     <div class="col">
-      <section class="card"><h2><span>התיק שלי</span><span class="tools"><button id="bExp">ייצוא</button><button id="bImp">ייבוא</button><button id="bLink">קישור למכשיר אחר</button><button id="reset" class="sell" style="margin-inline-start:auto">איפוס תיק</button></span></h2>
+      <section class="card"><h2><span>התיק שלי</span><span class="tools"><button id="bExp">ייצוא</button><button id="bImp">ייבוא</button><button id="bLink">קישור למכשיר אחר</button><button id="bDelete">מחק את המידע שלי</button><button id="reset" class="sell" style="margin-inline-start:auto">איפוס תיק</button></span></h2>
         <div class="scroll"><table><thead><tr><th>מניה</th><th class="num">כמות</th><th class="num">עלות ממוצעת</th><th class="num">רווח/הפסד</th></tr></thead><tbody id="pos"></tbody></table></div>
         <canvas id="eq"></canvas><div class="sub" id="saveInfo" style="margin-top:8px"></div>
         <input type="file" id="file" accept=".json" style="display:none"></section>
@@ -117,14 +121,48 @@ function save(){try{const old=localStorage.getItem(KEY);if(old)localStorage.setI
 const FB_CFG={apiKey:"AIzaSyAl6-0qloTCWFD-RgIR-WNuY7gvJ-yyn8A",authDomain:"ethereal-shine-390620.firebaseapp.com",projectId:"ethereal-shine-390620",storageBucket:"ethereal-shine-390620.firebasestorage.app",messagingSenderId:"947936030306",appId:"1:947936030306:web:7033d4cf6a150074e76b3b"};
 let fbUser=null,fbDb=null;
 async function fbSave(){if(!fbUser||!fbDb)return;try{await fbDb.doc("users/"+fbUser.uid+"/data/portfolio").set({state:JSON.parse(JSON.stringify(P)),updated:Date.now()})}catch(e){$("saveInfo").textContent="הענן לא זמין כרגע. התיק נשמר בדפדפן."}}
+const OWNER="veisseryoyo@gmail.com";
+let fbMember=false,pendingInvite=new URLSearchParams(location.search).get("invite");
+async function afterAccess(u){$("saveInfo").textContent="מסונכן לענן: "+(u.email||"");
+ try{const d=await fbDb.doc("users/"+u.uid+"/data/portfolio").get();
+  if(d.exists&&valid(d.data().state)){const r=norm(d.data().state);
+   if((r.saved||0)>(P.saved||0)){P=r;snap();save();render()}else await fbSave()}
+  else await fbSave()}
+ catch(e){$("saveInfo").textContent="שגיאה בסנכרון הענן. התיק נשמר בדפדפן."}}
 async function onFbUser(u){fbUser=u||null;const b=$("bAuth");
- if(u){b.textContent="התנתק";$("saveInfo").textContent="מסונכן לענן: "+(u.email||"");
-  try{const d=await fbDb.doc("users/"+u.uid+"/data/portfolio").get();
-   if(d.exists&&valid(d.data().state)){const r=norm(d.data().state);
-    if((r.saved||0)>(P.saved||0)){P=r;snap();save();render()}else await fbSave()}
-   else await fbSave()}
-  catch(e){$("saveInfo").textContent="שגיאה בסנכרון הענן. התיק נשמר בדפדפן."}}
- else b.textContent="התחבר עם Google"}
+ if(u){b.textContent="התנתק";
+  if(u.email===OWNER){fbMember=true;hideGate();afterAccess(u)}
+  else{try{const m=await fbDb.doc("members/"+u.email).get();
+    if(m.exists){fbMember=true;hideGate();afterAccess(u)}
+    else showGate()}
+   catch(e){showGate()}}}
+ else{fbMember=false;b.textContent="התחבר עם Google";hideGate()}}
+function showGate(){$("gate").style.display="";$("saveInfo").textContent="התיק נשמר בדפדפן בלבד. לסנכרון ענן צריך קוד הזמנה.";
+ if(pendingInvite){$("gateCode").value=pendingInvite;const c=pendingInvite;pendingInvite=null;claimInvite(c)}}
+function hideGate(){$("gate").style.display="none"}
+async function claimInvite(code){code=(code||"").trim().toUpperCase();const gm=$("gateMsg");if(!fbUser||!fbDb)return;
+ if(!/^[A-Z2-9]{6,12}$/.test(code)){gm.textContent="קוד לא תקין";return}
+ const ref=fbDb.doc("invites/"+code);
+ try{await fbDb.runTransaction(async tx=>{const d=await tx.get(ref);
+   if(!d.exists)throw new Error("הקוד לא נמצא");
+   const v=d.data();
+   if(v.revoked)throw new Error("ההזמנה בוטלה");
+   if((v.uses||0)>=(v.maxUses||1))throw new Error("ההזמנה נוצלה עד הסוף");
+   if(v.expiresAt&&v.expiresAt.toMillis()<Date.now())throw new Error("פג תוקף ההזמנה");
+   if((v.claimedBy||[]).includes(fbUser.email))throw new Error("כבר מימשת את ההזמנה הזאת");
+   tx.update(ref,{uses:(v.uses||0)+1,claimedBy:[...(v.claimedBy||[]),fbUser.email]});
+   tx.set(fbDb.doc("members/"+fbUser.email),{uid:fbUser.uid,joinedAt:Date.now(),via:code})});
+  fbMember=true;hideGate();afterAccess(fbUser);gm.textContent=""}
+ catch(e){gm.textContent=e.message||"מימוש נכשל. ייתכן שההרשמה עוד סגורה."}}
+$("bClaim").onclick=()=>claimInvite($("gateCode").value);
+$("bNoCloud").onclick=hideGate;
+function newCode(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(const x of crypto.getRandomValues(new Uint8Array(8)))s+=a[x%a.length];return s}
+$("bDelete").onclick=async()=>{if(!confirm("למחוק את כל המידע שלך מהענן ומהדפדפן? אי אפשר לשחזר."))return;
+ try{if(fbUser&&fbDb){await fbDb.doc("users/"+fbUser.uid+"/data/portfolio").delete().catch(()=>{});
+   if(fbUser.email!==OWNER)await fbDb.doc("members/"+fbUser.email).delete().catch(()=>{})}
+  localStorage.removeItem(KEY);localStorage.removeItem(BAK);P=blank();
+  if(fbUser)await firebase.auth().signOut();render();$("msg").textContent="המידע נמחק"}
+ catch(e){$("msg").textContent="שגיאה במחיקה"}};
 function fbInit(){if(typeof firebase==="undefined"){$("bAuth").style.display="none";return}
  try{firebase.initializeApp(FB_CFG);fbDb=firebase.firestore();firebase.auth().onAuthStateChanged(onFbUser)}catch(e){$("bAuth").style.display="none"}}
 $("bAuth").onclick=async()=>{if(typeof firebase==="undefined")return;
@@ -236,6 +274,8 @@ if(location.search.includes("selftest")){addEventListener("load",()=>setTimeout(
  ok("leaderboard rows",$("lead").children.length===3);
  ok("firebase sdk loaded",typeof firebase!=="undefined");
  ok("auth button present",!!$("bAuth"));
+ ok("gate hidden signed-out",$("gate").style.display==="none");
+ ok("invite code generator",/^[A-Z2-9]{8}$/.test(newCode()));
  P=blank();save();document.title=r.join(" | ")},900))}
 </script>
 </body>
