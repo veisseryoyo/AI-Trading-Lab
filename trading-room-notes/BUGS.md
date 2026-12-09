@@ -9,3 +9,11 @@
 | 6 | v0.2 | none found in v0.3 test run, 8/8 selftest | ok |
 Open/known: sentiment is a simple word count on headlines (weak); data is delayed; no auto-test of scheduled refresh until hosted.
 Self-test: open index.html?selftest, result is shown in the page title (8 PASS in v0.2).
+
+## v0.4
+| # | Bug | Status |
+|---|-----|--------|
+| 7 | Portfolio lived only in one browser, no backup, no way to move it | Fixed: save with backup copy, export/import file, transfer link |
+| 8 | Chart axis labels clipped in Hebrew (RTL) layout | Fixed: canvas forced LTR |
+| 9 | Self-test "sell all" failed after backup restore (test assumed newest state) | Fixed in test; backup is one save behind by design |
+Tests: 10/10 self-test (incl. reload, data.json refresh, corrupt storage fallback) + real browser restart test with screenshot.
