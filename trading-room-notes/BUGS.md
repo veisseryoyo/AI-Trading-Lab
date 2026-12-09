@@ -25,3 +25,14 @@ Tests: 10/10 self-test (incl. reload, data.json refresh, corrupt storage fallbac
 | 11 | Yahoo rate-limits bursts (429) when fetching crisis history | Handled with retries; crisis data is static (docs/crises.json) |
 Tests: 14/14 self-test (adds backtest sanity: uptrend, downtrend stays in cash, finite metrics; leaderboard rows).
 Known limits: backtest uses 1 year, no fees, simple rules; crisis simulator assumes beta 1 to the S&P 500.
+
+## v0.6
+| # | Bug | Status |
+|---|-----|--------|
+| 7 | Portfolio only lived in one browser | Fixed v0.6 (Firebase sync after Google sign-in) |
+Self-test: 16/16 PASS (adds firebase sdk loaded, auth button present).
+
+## v0.7
+| # | Bug | Status |
+|---|-----|--------|
+| 8 | Purple gradient washes, gradient cards, emoji icons: generic AI look | Fixed v0.7 (unslop pass) |
