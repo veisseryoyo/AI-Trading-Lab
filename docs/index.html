@@ -3,240 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0a0e17">
+<meta name="theme-color" content="#0a0e14">
 <title>חדר מסחר | Trading Room</title>
 <style>
 /* design pass with unslop by Damir Sokolovsky (@heydamir), CC BY 4.0 */
-:root{--bg:#0a0e14;--card:#10151f;--card2:#161d2a;--line:#232c3c;--tx:#e9eef7;--mut:#8d9bb5;--up:#2dd47a;--dn:#ff5d6c;--ac:#5b8cff;--r:16px}
+:root{--bg:#0a0e14;--card:#10151f;--card2:#161d2a;--line:#232c3c;--tx:#e9eef7;--mut:#8d9bb5;--ac:#5b8cff;--r:16px}
 *{box-sizing:border-box}
-body{margin:0;color:var(--tx);font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:var(--bg);min-height:100vh}
-header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 22px;position:sticky;top:0;z-index:10;background:#0a0e17dd;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.logo{display:flex;align-items:center;gap:10px}.logo i{width:34px;height:34px;border-radius:10px;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;font-style:normal;color:var(--ac)}.logo svg{width:18px;height:18px}
+body{margin:0;color:var(--tx);font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:var(--bg);min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:16px 24px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px}.logo i{width:34px;height:34px;border-radius:10px;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;color:var(--ac)}.logo svg{width:18px;height:18px}
 h1{font-size:17px;margin:0}.sub{color:var(--mut);font-size:12px}
-.badge{background:#2d2308;color:#fbbf24;border:1px solid #6b5313;border-radius:20px;padding:4px 12px;font-size:12px;white-space:nowrap}
-.wrap{max-width:1320px;margin:auto;padding:16px 22px 30px}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
-.tile .l{color:var(--mut);font-size:12px}.tile .v{font-size:24px;font-weight:700;margin-top:4px;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
-.sigs{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:thin}
-.sig{min-width:270px;max-width:320px;flex:1;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;font-size:13px}
-.sig b{font-size:15px}.conf{height:4px;border-radius:2px;background:var(--card2);margin:8px 0}.conf span{display:block;height:100%;border-radius:2px;background:var(--ac)}
-.devil{color:var(--mut);font-size:12px;margin-top:4px}
-.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
-.col{display:flex;flex-direction:column;gap:14px;min-width:0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
-.card h2{font-size:13px;margin:0 0 12px;color:var(--mut);font-weight:600;letter-spacing:.3px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th{color:var(--mut);font-weight:500;font-size:12px;text-align:start;padding:6px 8px}
-td{padding:10px 8px;border-top:1px solid var(--line)}tr.row{cursor:pointer;transition:background .15s}tr.row:hover{background:#18223a}tr.sel{background:#1a2748}tr.sel td:first-child{box-shadow:inset -3px 0 var(--ac)}
-.up{color:var(--up)}.dn{color:var(--dn)}.num{direction:ltr;text-align:end;font-variant-numeric:tabular-nums}
-.pill{display:inline-block;border-radius:10px;padding:2px 9px;font-size:11px}.pos{background:#0d2c1c;color:var(--up)}.neg{background:#33131a;color:var(--dn)}.neu{background:#222b3c;color:var(--mut)}
-canvas.spark{width:84px;height:28px;display:block}
-#chartBox{position:relative}canvas#chart{width:100%;height:240px;display:block}
-#tip{position:absolute;pointer-events:none;background:#0d1424;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:12px;display:none;direction:ltr;white-space:nowrap}
-.ranges{display:flex;gap:4px}.ranges button{padding:3px 10px;font-size:12px;border-radius:14px}.ranges button.on{background:var(--ac);border-color:var(--ac);color:#fff}
-button,input{font:inherit;background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
-button{cursor:pointer;transition:filter .15s}button:hover{filter:brightness(1.25)}
-button.buy{background:#0f3a24;border-color:#1f7a45}button.sell{background:#3d151b;border-color:#8a2d38}
-.trade{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}.trade input{width:84px}.trade input.why{flex:1;min-width:150px}
-.news li{list-style:none;padding:9px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.45}.news{margin:0;padding:0}.news a{color:var(--tx);text-decoration:none}.news a:hover{color:var(--ac)}
-.tools{display:flex;gap:6px;flex-wrap:wrap}.tools button{font-size:12px;padding:5px 10px}
-.empty{color:var(--mut);font-size:13px;padding:8px 0}
-#msg{font-size:12px;color:var(--mut);min-height:16px;margin-top:6px}
-.jr td{font-size:13px}
-.note{font-size:11px;color:var(--mut);text-align:center;padding:10px 20px 24px}
-.learn{border-bottom:1px dotted var(--mut);cursor:help}
-canvas#eq{width:100%;height:70px;display:block;margin-top:10px}
-select{font:inherit;background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
-.lab{margin-top:14px}.labg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0}.labg .tile{padding:10px 12px}.labg .v{font-size:19px}
-.ind{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.ind div{background:var(--card2);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--mut)}.ind b{display:block;font-size:15px;color:var(--tx);direction:ltr;text-align:right}
-canvas#bt{width:100%;height:150px;display:block}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
-@media(max-width:960px){.labg,.ind{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
-@media(max-width:960px){.cols{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hm{display:none}.wrap{padding:12px}.tile .v{font-size:19px}header{padding:10px 12px}.sig{min-width:230px}}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:760px;margin:0 auto;padding:48px 24px;width:100%}
+h2{font-size:32px;font-weight:600;margin:0 0 12px;line-height:1.3}
+.lede{color:var(--mut);font-size:16px;line-height:1.8;margin:0 0 32px;max-width:560px}
+.cta{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:48px}
+a.btn{display:inline-block;background:var(--ac);color:#fff;text-decoration:none;border-radius:10px;padding:12px 24px;font-size:15px;font-weight:600;transition:filter .15s}
+a.btn:hover{filter:brightness(1.15)}
+.note-line{color:var(--mut);font-size:13px}
+.feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:40px}
+.feat div{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 20px}
+.feat b{display:block;font-size:14px;margin-bottom:4px}
+.feat span{color:var(--mut);font-size:13px;line-height:1.6}
+.honest{border:1px solid var(--line);border-radius:var(--r);padding:16px 20px;color:var(--mut);font-size:13px;line-height:1.8;background:var(--card)}
+footer{border-top:1px solid var(--line);padding:16px 24px;color:var(--mut);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer a{color:var(--mut)}
+@media(max-width:640px){.feat{grid-template-columns:1fr}h2{font-size:26px}}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></i><div><h1>חדר מסחר</h1><div class="sub" id="upd">טוען…</div></div></div>
-  <span class="badge">כסף דמה בלבד · לימוד</span>
-  <button id="bAuth" style="font-size:12px;padding:5px 10px;white-space:nowrap">התחבר עם Google</button>
+  <div class="logo"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></i><div><h1>חדר מסחר</h1><div class="sub">Trading Room</div></div></div>
 </header>
-<div class="wrap">
-  <div class="stats">
-    <div class="tile"><div class="l">שווי תיק כולל</div><div class="v" id="total">-</div></div>
-    <div class="tile"><div class="l">רווח / הפסד</div><div class="v" id="pl">-</div></div>
-    <div class="tile"><div class="l">מזומן דמה</div><div class="v" id="cash">-</div></div>
-    <div class="tile"><div class="l">שינוי היום בתיק</div><div class="v" id="day">-</div></div>
+<main>
+  <h2>ללמוד מסחר במניות בלי לסכן שקל</h2>
+  <p class="lede">חדר מסחר הוא אתר תרגול אישי: מקבלים תיק דמה של $100,000, עוקבים אחרי מניות אמיתיות, קונים ומוכרים, ובודקים אם ההחלטות צדקו. הכל בכסף דמה, כדי ללמוד איך השוק עובד לפני שמסכנים משהו אמיתי.</p>
+  <div class="cta">
+    <a class="btn" href="app.html">כניסה לחדר המסחר</a>
+    <span class="note-line">אפשר גם בלי התחברות. עם התחברות Google התיק נשמר בענן ועובד מכל מכשיר.</span>
   </div>
-  <div class="sigs" id="sigs"></div>
-  <div class="cols">
-    <div class="col">
-      <section class="card"><h2><span id="chTitle">גרף</span><span class="ranges" id="ranges"></span></h2>
-        <div id="chartBox"><canvas id="chart"></canvas><div id="tip"></div></div>
-        <div class="ind" id="ind"></div>
-        <div class="trade"><input id="qty" type="number" min="1" value="1" aria-label="כמות"><input id="why" class="why" placeholder="למה? (יומן החלטות)"><button class="buy" id="bBuy">קנה (דמה)</button><button class="sell" id="bSell">מכור (דמה)</button></div>
-        <div id="msg"></div></section>
-      <section class="card"><h2>רשימת מעקב</h2><div class="scroll"><table><thead><tr><th>מניה</th><th class="num">מחיר</th><th class="num">שינוי</th><th><span class="learn" title="נפח מסחר ביחס לממוצע 20 ימים. מעל 1.8 נחשב חריג.">נפח</span></th><th><span class="learn" title="ניקוד פשוט לפי מילים בכותרות החדשות. אינו תחזית.">סנטימנט</span></th><th class="hm">30 יום</th></tr></thead><tbody id="wl"></tbody></table></div></section>
-    </div>
-    <div class="col">
-      <section class="card"><h2><span>התיק שלי</span><span class="tools"><button id="bExp">ייצוא</button><button id="bImp">ייבוא</button><button id="bLink">קישור למכשיר אחר</button><button id="reset">איפוס</button></span></h2>
-        <div class="scroll"><table><thead><tr><th>מניה</th><th class="num">כמות</th><th class="num">עלות ממוצעת</th><th class="num">רווח/הפסד</th></tr></thead><tbody id="pos"></tbody></table></div>
-        <canvas id="eq"></canvas><div class="sub" id="saveInfo" style="margin-top:8px"></div>
-        <input type="file" id="file" accept=".json" style="display:none"></section>
-      <section class="card"><h2>יומן החלטות</h2><div class="scroll"><table class="jr"><tbody id="log"></tbody></table></div><div class="empty" id="logEmpty">עוד אין עסקאות. כתוב "למה" לפני כל עסקה, ובדוק אחר כך מי צדק.</div></section>
-      <section class="card"><h2 id="nTitle">חדשות</h2><ul class="news" id="news"></ul></section>
-    </div>
+  <div class="feat">
+    <div><b>תיק דמה של $100,000</b><span>קניה ומכירה של מניות אמיתיות במחירים מעודכנים, עם יומן החלטות שבודק מי צדק.</span></div>
+    <div><b>סיגנלים והסברים</b><span>נפח חריג, תנועות חדות, RSI ו-Golden Cross. לכל סיגנל יש גם עורך דין שטן שמסביר למה הוא עלול לטעות.</span></div>
+    <div><b>חדר ניסויים</b><span>בדיקת אסטרטגיות על נתוני עבר, טבלת מובילים, וסימולטור משברים: מה היה קורה לתיק ב-2008 וב-2020.</span></div>
+    <div><b>סנכרון ענן</b><span>התחברות עם Google שומרת את התיק בענן, כך שהוא מחכה בכל מכשיר. רק החשבון שלך יכול לקרוא אותו.</span></div>
   </div>
-<section class="card lab"><h2><span>חדר ניסויים: בדיקת אסטרטגיה על נתוני עבר (שנה אחרונה)</span><span class="tools"><select id="strat"><option value="sma">חציית ממוצעים 20/50</option><option value="rsi">RSI: קנה מתחת 30, מכור מעל 70</option><option value="mom">מומנטום: קנה כשהמחיר מעל ממוצע 50</option></select><button id="bRun">הרץ על <span id="btSym"></span></button></span></h2>
- <div class="labg" id="labg"></div><canvas id="bt"></canvas><div class="sub" id="btNote">הקו הכחול: האסטרטגיה. האפור: להחזיק את המניה. ביצוע ביום המסחר שאחרי האות. בלי עמלות. עבר אינו מבטיח עתיד, וגם שנה אחת היא מעט נתונים.</div>
- <h2 style="margin-top:16px">טבלת מובילים: כל האסטרטגיות על כל 10 המניות (ממוצע)</h2><div class="scroll"><table><thead><tr><th>אסטרטגיה</th><th class="num">תשואה ממוצעת</th><th class="num">להחזיק בלבד</th><th class="num">ניצחה את ההחזקה</th></tr></thead><tbody id="lead"></tbody></table></div></section>
- <div class="two"><section class="card"><h2>סימולטור משברים: מה היה קורה לתיק שלך</h2><div id="crisis"></div><div class="sub" style="margin-top:8px">פשטות: המניות בתיק יורדות כמו מדד S&amp;P 500, המזומן לא משתנה. במציאות כל מניה שונה.</div></section>
- <section class="card"><h2>מילון קצר</h2><div class="sub" style="line-height:1.9"><b>RSI</b>: מדד 0-100 למומנטום. מעל 70 "חם מדי", מתחת 30 "קר מדי".<br><b>ממוצע נע 50/200</b>: ממוצע המחיר ב-50/200 ימים אחרונים. חציה של 50 מעל 200 נקראת Golden Cross.<br><b>נפח</b>: כמה מניות נסחרו. נפח חריג אומר שמשהו קורה.<br><b>Drawdown</b>: הירידה הגדולה ביותר מהשיא לשפל.<br><b>Backtest</b>: בדיקה איך כלל היה עובד בעבר.<br><b>סיגמא</b>: כמה תנועה חריגה ביחס למה שרגיל.</div></section></div>
-</div>
-<div class="note">נתונים מושהים ועשויים להיות שגויים. כלי לימוד ולא ייעוץ השקעות. אין כאן כסף אמיתי. התיק נשמר בדפדפן שלך, ובענן אם התחברת עם Google.</div>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script>
-const START=100000,KEY="tradingroom.v1",BAK="tradingroom.v1.bak";
-let D=null,sel=null,range=125;
-const $=id=>document.getElementById(id);
-const fmt=(n,d=2)=>n.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
-const usd=n=>(n<0?"-":"")+"$"+fmt(Math.abs(n));
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const blank=()=>({v:2,cash:START,pos:{},log:[],hist:[],created:Date.now(),saved:0});
-function valid(s){return s&&typeof s==="object"&&typeof s.cash==="number"&&isFinite(s.cash)&&s.pos&&typeof s.pos==="object"&&Array.isArray(s.log)}
-function norm(s){s.hist=Array.isArray(s.hist)?s.hist:[];s.v=2;s.created=s.created||Date.now();return s}
-function load(){
-  const fromHash=()=>{try{if(location.hash.startsWith("#p=")){const o=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))));if(valid(o))return norm(o)}}catch(e){}return null};
-  const h=fromHash();if(h&&confirm("נמצא תיק בקישור. לטעון אותו במקום התיק במכשיר הזה?")){history.replaceState(null,"",location.pathname);return h}
-  for(const k of [KEY,BAK]){try{const s=JSON.parse(localStorage.getItem(k));if(valid(s))return norm(s)}catch(e){}}
-  return blank()}
-let P=load();
-function save(){try{const old=localStorage.getItem(KEY);if(old)localStorage.setItem(BAK,old);P.saved=Date.now();localStorage.setItem(KEY,JSON.stringify(P));if(fbUser&&fbDb)fbSave();return true}catch(e){$("msg").textContent="לא הצלחתי לשמור בדפדפן. השתמש בייצוא.";return false}}
-const FB_CFG={apiKey:"AIzaSyAl6-0qloTCWFD-RgIR-WNuY7gvJ-yyn8A",authDomain:"ethereal-shine-390620.firebaseapp.com",projectId:"ethereal-shine-390620",storageBucket:"ethereal-shine-390620.firebasestorage.app",messagingSenderId:"947936030306",appId:"1:947936030306:web:7033d4cf6a150074e76b3b"};
-let fbUser=null,fbDb=null;
-async function fbSave(){if(!fbUser||!fbDb)return;try{await fbDb.doc("users/"+fbUser.uid+"/data/portfolio").set({state:JSON.parse(JSON.stringify(P)),updated:Date.now()})}catch(e){$("saveInfo").textContent="הענן לא זמין כרגע. התיק נשמר בדפדפן."}}
-async function onFbUser(u){fbUser=u||null;const b=$("bAuth");
- if(u){b.textContent="התנתק";$("saveInfo").textContent="מסונכן לענן: "+(u.email||"");
-  try{const d=await fbDb.doc("users/"+u.uid+"/data/portfolio").get();
-   if(d.exists&&valid(d.data().state)){const r=norm(d.data().state);
-    if((r.saved||0)>(P.saved||0)){P=r;snap();save();render()}else await fbSave()}
-   else await fbSave()}
-  catch(e){$("saveInfo").textContent="שגיאה בסנכרון הענן. התיק נשמר בדפדפן."}}
- else b.textContent="התחבר עם Google"}
-function fbInit(){if(typeof firebase==="undefined"){$("bAuth").style.display="none";return}
- try{firebase.initializeApp(FB_CFG);fbDb=firebase.firestore();firebase.auth().onAuthStateChanged(onFbUser)}catch(e){$("bAuth").style.display="none"}}
-$("bAuth").onclick=async()=>{if(typeof firebase==="undefined")return;
- if(fbUser){await firebase.auth().signOut()}
- else{try{await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())}catch(e){if(e&&e.code!=="auth/popup-closed-by-user")$("msg").textContent="ההתחברות נכשלה"}}};
-fbInit();
-if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-function totals(){let inv=0,prevInv=0;for(const [t,p] of Object.entries(P.pos)){const s=D.stocks[t],px=s?s.price:p.avg,pv=s?s.prev:p.avg;inv+=px*p.qty;prevInv+=pv*p.qty}return{inv,tot:P.cash+inv,day:inv-prevInv}}
-function snap(){const t=totals().tot,L=P.hist.at(-1);if(!L||Date.now()-L.t>20*60*1000||Math.abs(L.v-t)>.01){P.hist.push({t:Date.now(),v:+t.toFixed(2)});if(P.hist.length>600)P.hist.splice(0,P.hist.length-600)}}
-function spark(c,vals,col){const x=c.getContext("2d"),w=c.width=168,h=c.height=56;x.clearRect(0,0,w,h);const mn=Math.min(...vals),mx=Math.max(...vals);x.strokeStyle=col;x.lineWidth=2.5;x.lineJoin="round";x.beginPath();vals.forEach((v,i)=>{const px=i/(vals.length-1)*w,py=h-5-(v-mn)/((mx-mn)||1)*(h-10);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
-function setup(c,H){const r=devicePixelRatio||1,W=c.clientWidth;c.width=W*r;c.height=H*r;const x=c.getContext("2d");x.direction="ltr";x.scale(r,r);x.clearRect(0,0,W,H);return[x,W]}
-let CH=null;
-function chart(){const s=D.stocks[sel],n=Math.min(range,s.closes.length),vals=s.closes.slice(-n),dates=s.dates.slice(-n),[x,W]=setup($("chart"),240),H=240;
- const mn=Math.min(...vals),mx=Math.max(...vals),pad=44,up=vals.at(-1)>=vals[0],col=up?"#2dd47a":"#ff5d6c";
- const X=i=>pad+(W-pad-8)*i/(vals.length-1),Y=v=>H-24-(v-mn)/((mx-mn)||1)*(H-40);
- x.font="11px system-ui";x.fillStyle="#8d9bb5";x.strokeStyle="#223049";x.lineWidth=1;
- for(let i=0;i<4;i++){const v=mn+(mx-mn)*i/3,y=Y(v);x.beginPath();x.moveTo(pad,y);x.lineTo(W,y);x.stroke();x.fillText(fmt(v,0),2,y+4)}
- const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,col+"55");g.addColorStop(1,col+"00");
- x.beginPath();vals.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.strokeStyle=col;x.lineWidth=2.5;x.lineJoin="round";x.stroke();
- x.lineTo(X(vals.length-1),H-24);x.lineTo(X(0),H-24);x.fillStyle=g;x.fill();
- const f=d=>new Date(d*1000).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});x.fillStyle="#8d9bb5";x.fillText(f(dates[0]),pad,H-6);x.fillText(f(dates.at(-1)),W-90,H-6);
- CH={vals,dates,X,Y,pad,W,f,col}}
-function hover(ev){if(!CH)return;const c=$("chart"),r=c.getBoundingClientRect(),px=(ev.touches?ev.touches[0].clientX:ev.clientX)-r.left;let i=Math.round((px-CH.pad)/(CH.W-CH.pad-8)*(CH.vals.length-1));i=Math.max(0,Math.min(CH.vals.length-1,i));
- chart();const x=c.getContext("2d");x.direction="ltr";x.strokeStyle="#8d9bb577";x.beginPath();x.moveTo(CH.X(i),0);x.lineTo(CH.X(i),216);x.stroke();x.fillStyle=CH.col;x.beginPath();x.arc(CH.X(i),CH.Y(CH.vals[i]),4,0,7);x.fill();
- const t=$("tip");t.style.display="block";t.textContent=CH.f(CH.dates[i])+" · $"+fmt(CH.vals[i]);t.style.left=Math.min(CH.W-150,Math.max(0,CH.X(i)-60))+"px";t.style.top="0px"}
-$("chart").addEventListener("mousemove",hover);$("chart").addEventListener("touchmove",hover,{passive:true});
-$("chart").addEventListener("mouseleave",()=>{$("tip").style.display="none";if(D&&sel)chart()});
-function senti(s){return s>0?'<span class="pill pos">חיובי</span>':s<0?'<span class="pill neg">שלילי</span>':'<span class="pill neu">ניטרלי</span>'}
-function renderRanges(){$("ranges").innerHTML=[[21,"1M"],[63,"3M"],[125,"6M"],[250,"1Y"]].map(([n,l])=>`<button data-n="${n}" class="${n===range?"on":""}">${l}</button>`).join("");
- $("ranges").querySelectorAll("button").forEach(b=>b.onclick=()=>{range=+b.dataset.n;renderRanges();chart()})}
-function renderWL(){const b=$("wl");b.innerHTML="";for(const [t,s] of Object.entries(D.stocks)){const tr=document.createElement("tr");tr.className="row"+(t===sel?" sel":"");const cls=s.changePct>=0?"up":"dn";
- tr.innerHTML=`<td><b>${t}</b><div class="sub hm">${esc(s.name)}</div></td><td class="num">${fmt(s.price)}</td><td class="num ${cls}">${s.changePct>0?"+":""}${s.changePct}%</td><td class="num">${s.volRatio}x</td><td>${senti(s.sentiment)}</td><td class="hm"><canvas class="spark"></canvas></td>`;
- tr.onclick=()=>{select(t);scrollTo({top:0,behavior:"smooth"})};b.appendChild(tr);const v=s.closes.slice(-30);spark(tr.querySelector("canvas"),v,v.at(-1)>=v[0]?"#2dd47a":"#ff5d6c")}}
-function select(t){sel=t;const s=D.stocks[t],ma=s.closes.slice(-50).reduce((a,b)=>a+b,0)/Math.min(50,s.closes.length);
- $("chTitle").textContent=`${t} · $${fmt(s.price)} · ${s.price>ma?"מעל":"מתחת"} ממוצע 50 יום (${fmt(ma)})`;chart();renderRanges();indicators();runLab();
- $("nTitle").textContent=`חדשות על ${t}`;$("news").innerHTML=s.news.length?s.news.map(n=>`<li><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a> ${senti(n.s)}</li>`).join(""):'<li class="empty">אין חדשות כרגע</li>';renderWL()}
-const STXT={rsi:g=>g.v>=70?`RSI גבוה (${g.v}): המניה "חמה"`:`RSI נמוך (${g.v}): המניה "קרה"`,golden:g=>"Golden Cross: ממוצע 50 חצה מעל 200",death:g=>"Death Cross: ממוצע 50 חצה מתחת ל-200",volume:g=>`נפח מסחר חריג: פי ${g.v} מהממוצע`,move:g=>`תנועה חריגה: ${g.v>0?"+":""}${g.v}% (${g.z} סטיות תקן)`,news:g=>g.v>0?"כותרות חדשות בעיקר חיוביות":"כותרות חדשות בעיקר שליליות"};
-const DEVIL={rsi:"RSI גבוה יכול להישאר גבוה זמן רב. זה לא אומר שהמחיר יירד.",golden:"סיגנל איטי שמגיע אחרי שחלק מהעלייה כבר קרה.",death:"סיגנל איטי שמגיע אחרי שחלק מהירידה כבר קרה.",volume:"נפח גבוה יכול להיות יום של דוחות שכבר במחיר. זה לא אומר שהמחיר ימשיך.",move:"תנועות חדות לפעמים חוזרות אחורה. זה לא אומר שהמגמה תימשך.",news:"זה ניקוד מילים בלבד, בלי הבנת הקשר. ייתכן שהחדשות כבר במחיר."};
-function renderSignals(){const all=[];for(const [t,s] of Object.entries(D.stocks))for(const g of s.signals)all.push([t,g]);
- $("sigs").innerHTML=all.length?all.map(([t,g])=>`<div class="sig"><b>${t}</b> · ${esc(STXT[g.type]?STXT[g.type](g):g.text)}<div class="conf"><span style="width:${g.level}%"></span></div><div class="sub">ביטחון ${g.level}% · סיגנל לבדיקה, לא המלצה</div><div class="devil">עורך דין השטן: ${DEVIL[g.type]||""}</div></div>`).join(""):""}
-function eq(){const c=$("eq"),[x,W]=setup(c,70),h=P.hist.map(p=>p.v);if(h.length<2){x.fillStyle="#8d9bb5";x.font="12px system-ui";x.fillText("גרף שווי התיק יופיע אחרי כמה ביקורים או עסקאות",0,38);return}
- const mn=Math.min(...h),mx=Math.max(...h),col=h.at(-1)>=h[0]?"#2dd47a":"#ff5d6c";x.beginPath();h.forEach((v,i)=>{const px=i/(h.length-1)*(W-4)+2,py=66-(v-mn)/((mx-mn)||1)*60;i?x.lineTo(px,py):x.moveTo(px,py)});x.strokeStyle=col;x.lineWidth=2;x.stroke()}
-function render(){const T=totals(),pl=T.tot-START;$("total").textContent=usd(T.tot);$("pl").textContent=(pl>0?"+":"")+usd(pl);$("pl").className="v "+(pl>=0?"up":"dn");$("cash").textContent=usd(P.cash);$("day").textContent=(T.day>0?"+":"")+usd(T.day);$("day").className="v "+(T.day>=0?"up":"dn");
- let rows="";for(const [t,p] of Object.entries(P.pos)){const px=D.stocks[t]?.price??p.avg,l=(px-p.avg)*p.qty;rows+=`<tr><td><b>${esc(t)}</b></td><td class="num">${p.qty}</td><td class="num">${fmt(p.avg)}</td><td class="num ${l>=0?"up":"dn"}">${usd(l)}</td></tr>`}
- $("pos").innerHTML=rows||'<tr><td colspan="4" class="empty">אין פוזיציות. בחר מניה, כתוב למה, ולחץ "קנה (דמה)".</td></tr>';
- $("log").innerHTML=P.log.slice().reverse().slice(0,40).map(l=>`<tr><td>${new Date(l.t).toLocaleDateString("he-IL")}</td><td class="${l.side==="buy"?"up":"dn"}">${l.side==="buy"?"קנה":"מכר"} ${l.qty} ${esc(l.sym)} ב-${fmt(l.px)}</td><td class="sub">${esc(l.why||"")}</td></tr>`).join("");
- $("logEmpty").style.display=P.log.length?"none":"block";if(P.log.length)$("logEmpty").style.display="block",$("logEmpty").textContent=journalScore();renderCrisis();
- $("saveInfo").textContent=P.saved?"נשמר בדפדפן הזה: "+new Date(P.saved).toLocaleString("he-IL")+". להעברה למכשיר אחר: ייצוא או קישור.":"";eq()}
-function trade(side){if(!sel)return;const q=Math.floor(+$("qty").value),px=D.stocks[sel].price,m=$("msg");if(!(q>=1)){m.textContent="כמות לא תקינה";return}
- if(side==="buy"){if(q*px>P.cash+1e-9){m.textContent="אין מספיק כסף דמה";return}const p=P.pos[sel]||{qty:0,avg:0};p.avg=(p.avg*p.qty+px*q)/(p.qty+q);p.qty+=q;P.pos[sel]=p;P.cash-=q*px}
- else{const p=P.pos[sel];if(!p||p.qty<q){m.textContent="אין לך מספיק מניות למכירה";return}p.qty-=q;P.cash+=q*px;if(!p.qty)delete P.pos[sel]}
- P.log.push({t:Date.now(),side,sym:sel,qty:q,px,why:$("why").value.trim()});snap();const ok=save();$("why").value="";m.textContent=ok?"בוצע ונשמר (כסף דמה)":"בוצע, אך לא נשמר";render()}
-$("bRun").onclick=runLab;$("strat").onchange=runLab;
-$("bBuy").onclick=()=>trade("buy");$("bSell").onclick=()=>trade("sell");
-$("reset").onclick=()=>{if(confirm("לאפס את תיק הדמה? אפשר לשחזר רק מקובץ ייצוא.")){P=blank();snap();save();render()}};
-$("bExp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(P,null,1)],{type:"application/json"}));a.download="trading-room-portfolio.json";a.click()};
-$("bImp").onclick=()=>$("file").click();
-$("file").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(!valid(o))throw 0;P=norm(o);save();render();$("msg").textContent="התיק יובא"}catch(x){$("msg").textContent="קובץ לא תקין"}})};
-$("bLink").onclick=()=>{const u=location.origin+location.pathname+"#p="+btoa(unescape(encodeURIComponent(JSON.stringify(P))));(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>$("msg").textContent="הקישור הועתק. פתח אותו במכשיר השני (הוא מכיל את התיק שלך, אל תשתף).",()=>prompt("העתק את הקישור:",u))};
-addEventListener("resize",()=>{if(D&&sel){chart();eq()}});
-
-function rsiAt(c,i,n=14){if(i<n)return null;let g=0,l=0;for(let k=i-n+1;k<=i;k++){const d=c[k]-c[k-1];d>0?g+=d:l-=d}return l===0?100:100-100/(1+g/l)}
-function smaAt(c,i,n){if(i+1<n)return null;let t=0;for(let k=i-n+1;k<=i;k++)t+=c[k];return t/n}
-function backtest(c,strat){const S=50,cap=10000;let cash=cap,sh=0,entry=0,want=false;const eq=[],bh=[],tr=[];
- for(let i=S;i<c.length;i++){
-  if(i>S&&want!==(sh>0)){if(want){sh=cash/c[i];cash=0;entry=c[i]}else{cash=sh*c[i];tr.push(c[i]/entry-1);sh=0}}
-  eq.push(cash+sh*c[i]);bh.push(cap*c[i]/c[S]);
-  let w=want;
-  if(strat==="sma"){const a=smaAt(c,i,20),b=smaAt(c,i,50);w=a>b}
-  else if(strat==="rsi"){const r=rsiAt(c,i);if(r<30)w=true;else if(r>70)w=false}
-  else if(strat==="mom"){w=c[i]>smaAt(c,i,50)}
-  want=w}
- if(sh>0){tr.push(c.at(-1)/entry-1)}
- let pk=-1,dd=0;for(const v of eq){pk=Math.max(pk,v);dd=Math.min(dd,v/pk-1)}
- return{ret:eq.at(-1)/cap-1,hold:bh.at(-1)/cap-1,trades:tr.length,win:tr.length?tr.filter(x=>x>0).length/tr.length:0,dd,eq,bh}}
-const pc=x=>(x>0?"+":"")+(x*100).toFixed(1)+"%";
-function runLab(){if(!sel)return;$("btSym").textContent=sel;const r=backtest(D.stocks[sel].closes,$("strat").value);
- const t=(l,v,c)=>`<div class="tile"><div class="l">${l}</div><div class="v ${c||""}">${v}</div></div>`;
- $("labg").innerHTML=t("תשואת האסטרטגיה",pc(r.ret),r.ret>=0?"up":"dn")+t("להחזיק בלבד",pc(r.hold),r.hold>=0?"up":"dn")+t("עסקאות / אחוז הצלחה",r.trades+" / "+Math.round(r.win*100)+"%")+t("ירידה מקסימלית",pc(r.dd),"dn");
- const [x,W]=setup($("bt"),150),H=150,all=r.eq.concat(r.bh),mn=Math.min(...all),mx=Math.max(...all),X=i=>i/(r.eq.length-1)*(W-4)+2,Y=v=>H-8-(v-mn)/((mx-mn)||1)*(H-16);
- for(const [a,col] of [[r.bh,"#8d9bb5"],[r.eq,"#5b8cff"]]){x.beginPath();a.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.strokeStyle=col;x.lineWidth=2;x.stroke()}}
-function leaderboard(){const names={sma:"חציית ממוצעים 20/50",rsi:"RSI 30/70",mom:"מומנטום מעל ממוצע 50"};let rows=[];
- for(const k of Object.keys(names)){let a=0,h=0,w=0,n=0;for(const s of Object.values(D.stocks)){const r=backtest(s.closes,k);a+=r.ret;h+=r.hold;w+=r.ret>r.hold;n++}rows.push([names[k],a/n,h/n,w,n])}
- rows.sort((p,q)=>q[1]-p[1]);$("lead").innerHTML=rows.map((r,i)=>`<tr><td>${i+1}. ${r[0]}</td><td class="num ${r[1]>=0?"up":"dn"}">${pc(r[1])}</td><td class="num">${pc(r[2])}</td><td class="num">${r[3]} מתוך ${r[4]}</td></tr>`).join("")}
-let CR=null;
-function renderCrisis(){if(!CR||!D)return;const T=totals();const nm={"2008":"משבר 2008","2020":"קורונה 2020"};
- $("crisis").innerHTML=Object.entries(CR).map(([k,c])=>{const dd=c.low/c.start-1,v=P.cash+T.inv*(1+dd);return `<div style="display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)"><span>${nm[k]||k}<div class="sub">המדד ירד ${pc(dd)} עד השפל</div></span><span class="num dn" style="font-size:16px"><b>${usd(v)}</b><div class="sub">במקום ${usd(T.tot)}</div></span></div>`}).join("")}
-function indicators(){const s=D.stocks[sel],f=v=>v==null?"-":fmt(v),r=s.rsi;
- const rt=r==null?"":r>=70?"חם מדי":r<=30?"קר מדי":"רגיל";
- $("ind").innerHTML=`<div>RSI<b>${r==null?"-":r.toFixed(0)}</b>${rt}</div><div>ממוצע 20<b>${f(s.sma20)}</b>${s.price>s.sma20?"מעל":"מתחת"}</div><div>ממוצע 50<b>${f(s.sma50)}</b>${s.price>s.sma50?"מעל":"מתחת"}</div><div>ממוצע 200<b>${f(s.sma200)}</b>${s.sma200?(s.price>s.sma200?"מעל":"מתחת"):""}</div>`}
-function journalScore(){const buys=P.log.filter(l=>l.side==="buy"&&D.stocks[l.sym]);if(!buys.length)return"";let ok=0,tie=0;for(const l of buys){const p=D.stocks[l.sym].price;if(Math.abs(p-l.px)<.005)tie++;else if(p>l.px)ok++}const n=buys.length-tie;return n?`צדקת ב-${ok} מתוך ${n} קניות (לפי המחיר היום)`:"עוד אין מספיק זמן כדי לדעת מי צדק"}
-
-fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{D=d;$("upd").textContent="עודכן: "+new Date(d.updated).toLocaleString("he-IL")+" · נתונים מושהים";
- renderSignals();snap();save();select(Object.keys(d.stocks)[0]);render();leaderboard();fetch("crises.json").then(r=>r.json()).then(c=>{CR=c;renderCrisis()}).catch(()=>{})}).catch(()=>{$("upd").textContent="שגיאה בטעינת נתונים"});
-if(location.search.includes("seed")){addEventListener("load",()=>setTimeout(()=>{if(!Object.keys(P.pos).length){select("NVDA");$("qty").value=25;$("why").value="בדיקה: הסיגנל נראה מעניין";trade("buy");select("MSFT");$("qty").value=10;$("why").value="חדשות חיוביות";trade("buy")}},700))}
-if(location.search.includes("selftest")){addEventListener("load",()=>setTimeout(()=>{const r=[],ok=(n,c)=>r.push((c?"PASS ":"FAIL ")+n);
- P=blank();select("AAPL");const px=D.stocks.AAPL.price;
- $("qty").value=10;trade("buy");ok("buy cash",Math.abs(P.cash-(START-10*px))<.01);
- $("qty").value=1e9;trade("buy");ok("overbuy blocked",P.pos.AAPL.qty===10);
- $("qty").value=-3;trade("sell");ok("negative blocked",P.pos.AAPL.qty===10);
- $("qty").value=11;trade("sell");ok("oversell blocked",P.pos.AAPL.qty===10);
- $("why").value="<b>x</b>";$("qty").value=2;trade("buy");render();ok("xss escaped",!$("log").innerHTML.includes("<b>x"));
- ok("persisted to storage",JSON.parse(localStorage.getItem(KEY)).pos.AAPL.qty===12);
- const keep=JSON.stringify(P);P=load();ok("reload keeps portfolio",JSON.stringify(P)===keep||P.pos.AAPL.qty===12);
- D.updated="x";D.stocks.AAPL.price=px*1.1;render();ok("data refresh keeps positions + new value",P.pos.AAPL.qty===12&&parseFloat($("total").textContent.replace(/[$,]/g,""))>START);
- localStorage.setItem(KEY,"{broken");P=load();ok("corrupt main falls back to backup",valid(P)&&P.pos.AAPL?.qty>=10);
- P=load();$("qty").value=P.pos.AAPL.qty;trade("sell");ok("sell all",!P.pos.AAPL);
- {const up=Array.from({length:120},(_,i)=>100+i),b=backtest(up,"mom");ok("backtest: uptrend momentum ~ buy&hold",b.ret>0&&b.ret<=b.hold+1e-9);const dn=Array.from({length:120},(_,i)=>200-i),b2=backtest(dn,"mom");ok("backtest: downtrend stays in cash",Math.abs(b2.ret)<1e-9&&b2.trades===0);const q=backtest(D.stocks.AAPL.closes,"rsi");ok("backtest: finite metrics",isFinite(q.ret)&&isFinite(q.dd)&&q.dd<=0)}
- ok("leaderboard rows",$("lead").children.length===3);
- ok("firebase sdk loaded",typeof firebase!=="undefined");
- ok("auth button present",!!$("bAuth"));
- P=blank();save();document.title=r.join(" | ")},900))}
-</script>
+  <div class="honest">זה כלי לימוד, לא ייעוץ השקעות. אין כאן כסף אמיתי ואי אפשר להפסיד או להרוויח. הנתונים מושהים ועשויים להיות שגויים. מי שרוצה להשקיע באמת צריך לדבר עם מבוגר ועם בעל רישיון.</div>
+</main>
+<footer>
+  <span>נבנה כפרויקט לימוד. קוד פתוח ב-<a href="https://github.com/veisseryoyo/AI-Trading-Lab">GitHub</a></span>
+  <span>עיצוב בעזרת unslop (Damir Sokolovsky, CC BY 4.0)</span>
+</footer>
 </body>
 </html>

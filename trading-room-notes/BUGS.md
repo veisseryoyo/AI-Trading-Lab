@@ -36,3 +36,8 @@ Self-test: 16/16 PASS (adds firebase sdk loaded, auth button present).
 | # | Bug | Status |
 |---|-----|--------|
 | 8 | Purple gradient washes, gradient cards, emoji icons: generic AI look | Fixed v0.7 (unslop pass) |
+
+## v0.8
+| # | Bug | Status |
+|---|-----|--------|
+| 9 | Reset button small and easy to miss among tools | Fixed v0.8 (red "איפוס תיק", separated, confirm mentions cloud) |
