@@ -58,6 +58,7 @@ canvas#bt{width:100%;height:150px;display:block}
 <header>
   <div class="logo"><i>📈</i><div><h1>חדר מסחר</h1><div class="sub" id="upd">טוען…</div></div></div>
   <span class="badge">כסף דמה בלבד · לימוד</span>
+  <button id="bAuth" style="font-size:12px;padding:5px 10px;white-space:nowrap">התחבר עם Google</button>
 </header>
 <div class="wrap">
   <div class="stats">
@@ -91,7 +92,10 @@ canvas#bt{width:100%;height:150px;display:block}
  <div class="two"><section class="card"><h2>📉 סימולטור משברים: מה היה קורה לתיק שלך</h2><div id="crisis"></div><div class="sub" style="margin-top:8px">פשטות: המניות בתיק יורדות כמו מדד S&amp;P 500, המזומן לא משתנה. במציאות כל מניה שונה.</div></section>
  <section class="card"><h2>🎓 מילון קצר</h2><div class="sub" style="line-height:1.9"><b>RSI</b>: מדד 0-100 למומנטום. מעל 70 "חם מדי", מתחת 30 "קר מדי".<br><b>ממוצע נע 50/200</b>: ממוצע המחיר ב-50/200 ימים אחרונים. חציה של 50 מעל 200 נקראת Golden Cross.<br><b>נפח</b>: כמה מניות נסחרו. נפח חריג אומר שמשהו קורה.<br><b>Drawdown</b>: הירידה הגדולה ביותר מהשיא לשפל.<br><b>Backtest</b>: בדיקה איך כלל היה עובד בעבר.<br><b>סיגמא</b>: כמה תנועה חריגה ביחס למה שרגיל.</div></section></div>
 </div>
-<div class="note">נתונים מושהים ועשויים להיות שגויים. כלי לימוד ולא ייעוץ השקעות. אין כאן כסף אמיתי. התיק נשמר בדפדפן שלך.</div>
+<div class="note">נתונים מושהים ועשויים להיות שגויים. כלי לימוד ולא ייעוץ השקעות. אין כאן כסף אמיתי. התיק נשמר בדפדפן שלך, ובענן אם התחברת עם Google.</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 const START=100000,KEY="tradingroom.v1",BAK="tradingroom.v1.bak";
 let D=null,sel=null,range=125;
@@ -108,7 +112,24 @@ function load(){
   for(const k of [KEY,BAK]){try{const s=JSON.parse(localStorage.getItem(k));if(valid(s))return norm(s)}catch(e){}}
   return blank()}
 let P=load();
-function save(){try{const old=localStorage.getItem(KEY);if(old)localStorage.setItem(BAK,old);P.saved=Date.now();localStorage.setItem(KEY,JSON.stringify(P));return true}catch(e){$("msg").textContent="לא הצלחתי לשמור בדפדפן. השתמש בייצוא.";return false}}
+function save(){try{const old=localStorage.getItem(KEY);if(old)localStorage.setItem(BAK,old);P.saved=Date.now();localStorage.setItem(KEY,JSON.stringify(P));if(fbUser&&fbDb)fbSave();return true}catch(e){$("msg").textContent="לא הצלחתי לשמור בדפדפן. השתמש בייצוא.";return false}}
+const FB_CFG={apiKey:"AIzaSyAl6-0qloTCWFD-RgIR-WNuY7gvJ-yyn8A",authDomain:"ethereal-shine-390620.firebaseapp.com",projectId:"ethereal-shine-390620",storageBucket:"ethereal-shine-390620.firebasestorage.app",messagingSenderId:"947936030306",appId:"1:947936030306:web:7033d4cf6a150074e76b3b"};
+let fbUser=null,fbDb=null;
+async function fbSave(){if(!fbUser||!fbDb)return;try{await fbDb.doc("users/"+fbUser.uid+"/data/portfolio").set({state:JSON.parse(JSON.stringify(P)),updated:Date.now()})}catch(e){$("saveInfo").textContent="הענן לא זמין כרגע. התיק נשמר בדפדפן."}}
+async function onFbUser(u){fbUser=u||null;const b=$("bAuth");
+ if(u){b.textContent="התנתק";$("saveInfo").textContent="מסונכן לענן: "+(u.email||"");
+  try{const d=await fbDb.doc("users/"+u.uid+"/data/portfolio").get();
+   if(d.exists&&valid(d.data().state)){const r=norm(d.data().state);
+    if((r.saved||0)>(P.saved||0)){P=r;snap();save();render()}else await fbSave()}
+   else await fbSave()}
+  catch(e){$("saveInfo").textContent="שגיאה בסנכרון הענן. התיק נשמר בדפדפן."}}
+ else b.textContent="התחבר עם Google"}
+function fbInit(){if(typeof firebase==="undefined"){$("bAuth").style.display="none";return}
+ try{firebase.initializeApp(FB_CFG);fbDb=firebase.firestore();firebase.auth().onAuthStateChanged(onFbUser)}catch(e){$("bAuth").style.display="none"}}
+$("bAuth").onclick=async()=>{if(typeof firebase==="undefined")return;
+ if(fbUser){await firebase.auth().signOut()}
+ else{try{await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())}catch(e){if(e&&e.code!=="auth/popup-closed-by-user")$("msg").textContent="ההתחברות נכשלה"}}};
+fbInit();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 function totals(){let inv=0,prevInv=0;for(const [t,p] of Object.entries(P.pos)){const s=D.stocks[t],px=s?s.price:p.avg,pv=s?s.prev:p.avg;inv+=px*p.qty;prevInv+=pv*p.qty}return{inv,tot:P.cash+inv,day:inv-prevInv}}
 function snap(){const t=totals().tot,L=P.hist.at(-1);if(!L||Date.now()-L.t>20*60*1000||Math.abs(L.v-t)>.01){P.hist.push({t:Date.now(),v:+t.toFixed(2)});if(P.hist.length>600)P.hist.splice(0,P.hist.length-600)}}
@@ -212,6 +233,8 @@ if(location.search.includes("selftest")){addEventListener("load",()=>setTimeout(
  P=load();$("qty").value=P.pos.AAPL.qty;trade("sell");ok("sell all",!P.pos.AAPL);
  {const up=Array.from({length:120},(_,i)=>100+i),b=backtest(up,"mom");ok("backtest: uptrend momentum ~ buy&hold",b.ret>0&&b.ret<=b.hold+1e-9);const dn=Array.from({length:120},(_,i)=>200-i),b2=backtest(dn,"mom");ok("backtest: downtrend stays in cash",Math.abs(b2.ret)<1e-9&&b2.trades===0);const q=backtest(D.stocks.AAPL.closes,"rsi");ok("backtest: finite metrics",isFinite(q.ret)&&isFinite(q.dd)&&q.dd<=0)}
  ok("leaderboard rows",$("lead").children.length===3);
+ ok("firebase sdk loaded",typeof firebase!=="undefined");
+ ok("auth button present",!!$("bAuth"));
  P=blank();save();document.title=r.join(" | ")},900))}
 </script>
 </body>
