@@ -2,3 +2,4 @@
 ## v0.1  watchlist of 10, charts, news + sentiment, paper trading, decision journal
 - v0.3 devil's advocate per signal, 50-day average in chart title
 ## v0.4  new design (stat tiles, signal cards, range buttons, hover chart), persistence (backup, export/import, transfer link, portfolio value history)
+## v0.5  backtest lab + strategy leaderboard, crisis simulator (2008, 2020), RSI/SMA20/50/200 indicators, Golden/Death Cross and RSI signals, journal scoring, glossary

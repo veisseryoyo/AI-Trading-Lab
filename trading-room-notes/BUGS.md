@@ -17,3 +17,11 @@ Self-test: open index.html?selftest, result is shown in the page title (8 PASS i
 | 8 | Chart axis labels clipped in Hebrew (RTL) layout | Fixed: canvas forced LTR |
 | 9 | Self-test "sell all" failed after backup restore (test assumed newest state) | Fixed in test; backup is one save behind by design |
 Tests: 10/10 self-test (incl. reload, data.json refresh, corrupt storage fallback) + real browser restart test with screenshot.
+
+## v0.5
+| # | Bug | Status |
+|---|-----|--------|
+| 10 | Journal score counted a same-day, unchanged price as "wrong" | Fixed: ties are ignored |
+| 11 | Yahoo rate-limits bursts (429) when fetching crisis history | Handled with retries; crisis data is static (docs/crises.json) |
+Tests: 14/14 self-test (adds backtest sanity: uptrend, downtrend stays in cash, finite metrics; leaderboard rows).
+Known limits: backtest uses 1 year, no fees, simple rules; crisis simulator assumes beta 1 to the S&P 500.

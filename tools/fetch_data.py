@@ -22,6 +22,29 @@ def sentiment(text):
     p = sum(w in POS for w in words); n = sum(w in NEG for w in words)
     return (p > n) - (p < n)
 
+def sma(v,n,i=None):
+    i=len(v) if i is None else i
+    return sum(v[i-n:i])/n if i>=n else None
+
+def rsi(v,n=14):
+    if len(v)<n+1: return None
+    g=l=0
+    for i in range(len(v)-n,len(v)):
+        d=v[i]-v[i-1]
+        if d>0: g+=d
+        else: l-=d
+    return 100.0 if l==0 else round(100-100/(1+g/l),1)
+
+def cross(v):
+    # returns 'golden'/'death' if SMA50 crossed SMA200 within last 5 days
+    if len(v)<206: return None
+    for k in range(0,5):
+        i=len(v)-k
+        a1,b1=sma(v,50,i),sma(v,200,i); a0,b0=sma(v,50,i-1),sma(v,200,i-1)
+        if a0<=b0 and a1>b1: return 'golden'
+        if a0>=b0 and a1<b1: return 'death'
+    return None
+
 def prices(sym):
     j = json.loads(get(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}?range=1y&interval=1d"))
     r = j["chart"]["result"][0]; q = r["indicators"]["quote"][0]; m = r["meta"]
@@ -35,7 +58,8 @@ def prices(sym):
             "dates": [t for t, _, _ in rows][-250:], "closes": closes[-250:],
             "volRatio": round(vols[-1]/avgv, 2) if avgv else 1,
             "moveSigma": round(((price/prev-1))/sd, 2), "name": m.get("shortName") or sym,
-            "marketState": m.get("marketState", "")}
+            "marketState": m.get("marketState", ""),
+            "rsi": rsi(closes), "sma20": sma(closes,20), "sma50": sma(closes,50), "sma200": sma(closes,200), "cross": cross(closes)}
 
 def news(sym):
     q = urllib.parse.quote(f"{sym} stock")
@@ -61,6 +85,9 @@ def main():
             if d["volRatio"] >= 1.8: d["signals"].append({"type": "volume", "v": d["volRatio"], "text": f"Volume {d['volRatio']}x the 20-day average", "level": min(95, int(40 + d["volRatio"]*15))})
             if abs(d["moveSigma"]) >= 2: d["signals"].append({"type": "move", "v": d["changePct"], "z": abs(d["moveSigma"]), "text": f"Move of {d['changePct']}% is {abs(d['moveSigma'])} standard deviations", "level": min(95, int(40 + abs(d["moveSigma"])*15))})
             if abs(sc) >= 3: d["signals"].append({"type": "news", "v": sc, "text": ("Mostly positive" if sc > 0 else "Mostly negative") + " headlines", "level": 55})
+            if d["rsi"] is not None and d["rsi"] >= 70: d["signals"].append({"type": "rsi", "v": d["rsi"], "text": "RSI high", "level": 50})
+            if d["rsi"] is not None and d["rsi"] <= 30: d["signals"].append({"type": "rsi", "v": d["rsi"], "text": "RSI low", "level": 50})
+            if d["cross"]: d["signals"].append({"type": d["cross"], "v": 0, "text": d["cross"], "level": 60})
             data["stocks"][s] = d
         except Exception as e:
             print("FAIL", s, e, file=sys.stderr)
