@@ -32,14 +32,15 @@ button.buy{background:#0f3a24;border-color:#1f7a45}button.sell{background:#3d151
 .pill{display:inline-block;border-radius:10px;padding:2px 9px;font-size:11px;background:#222b3c;color:var(--mut)}
 .pill.on{background:#0d2c1c;color:var(--up)}
 </style>
+<link rel="stylesheet" href="room.css">
 </head>
 <body>
-<header>
-  <div><h1>ניהול חדר מסחר</h1><div class="sub">דף סודי. הגישה מותרת רק לחשבון הבעלים, וזה נאכף בכללי האבטחה של המסד.</div></div>
-  <button id="bAuth" style="font-size:12px;padding:5px 10px;white-space:nowrap">התחבר עם Google</button>
+<header class="room-header">
+  <div><h1>ניהול חדר מסחר</h1><div class="sub">הזמנות וגישה לענן</div></div>
+  <button id="bAuth" style="font-size:12px;padding:5px 10px;white-space:nowrap">התחברות עם Google</button>
 </header>
 <div class="wrap" id="locked">
-  <section class="card"><div class="empty">התחבר עם חשבון הגוגל של הבעלים כדי לראות את הפאנל. חשבון אחר יקבל "אין גישה", גם אם מנחש את הכתובת.</div></section>
+  <section class="card"><h2>גישה מוגבלת</h2><div class="empty">לוח הניהול זמין רק לחשבון הבעלים.</div></section>
 </div>
 <div class="wrap" id="panel" style="display:none">
   <div class="stats">
@@ -48,10 +49,10 @@ button.buy{background:#0f3a24;border-color:#1f7a45}button.sell{background:#3d151
     <div class="tile"><div class="l">מימושים</div><div class="v" id="sUse">-</div></div>
   </div>
   <section class="card"><h2>הרשמה</h2>
-    <div class="switch"><span>מימוש הזמנות למשתמשים חדשים <span class="pill" id="openPill">סגור</span></span><button id="bOpen">פתח / סגור</button></div>
-    <div class="sub" style="margin-top:8px">כשזה סגור, אף קוד הזמנה לא עובד, גם תקף. זה הבטחן הראשי.</div></section>
+    <div class="switch"><span>מימוש הזמנות למשתמשים חדשים <span class="pill" id="openPill">סגור</span></span><button id="bOpen">שינוי מצב ההרשמה</button></div>
+    <div class="sub" style="margin-top:8px">כשההרשמה סגורה אי אפשר לממש קוד, גם אם הוא בתוקף.</div></section>
   <section class="card"><h2><span>הזמנות</span><span class="tools"><button id="bRef">רענן</button></span></h2>
-    <div class="trade" style="margin-bottom:8px"><input id="invUses" type="number" min="1" max="50" value="1" style="width:70px" aria-label="שימושים"><span class="sub">שימושים</span><input id="invDays" type="number" min="1" max="365" value="7" style="width:70px" aria-label="ימים"><span class="sub">ימים לתוקף</span><button id="bNew" class="buy">צור הזמנה</button></div>
+    <div class="trade" style="margin-bottom:8px"><input id="invUses" type="number" min="1" max="50" value="1" style="width:70px" aria-label="שימושים"><span class="sub">שימושים</span><input id="invDays" type="number" min="1" max="365" value="7" style="width:70px" aria-label="ימים"><span class="sub">ימים לתוקף</span><button id="bNew" class="buy">יצירת הזמנה</button></div>
     <div id="invList"></div></section>
   <section class="card"><h2>משתמשים</h2><div id="memList"></div>
     <div class="sub" style="margin-top:8px">מחיקת משתמש מסירה את הגישה שלו ומוחקת את התיק שלו מהענן. רק ספירות ואימיילים מוצגים כאן, שום תוכן של תיקים.</div></section>
@@ -68,8 +69,8 @@ const FB_CFG={apiKey:"AIzaSyAl6-0qloTCWFD-RgIR-WNuY7gvJ-yyn8A",authDomain:"ether
 let fbDb=null,fbUser=null;
 firebase.initializeApp(FB_CFG);fbDb=firebase.firestore();
 firebase.auth().onAuthStateChanged(async u=>{fbUser=u||null;
- if(u&&u.email===OWNER){$("bAuth").textContent="התנתק";$("locked").style.display="none";$("panel").style.display="flex";loadAll()}
- else{$("bAuth").textContent="התחבר עם Google";$("locked").style.display="flex";$("panel").style.display="none";
+ if(u&&u.email===OWNER){$("bAuth").textContent="התנתקות";$("locked").style.display="none";$("panel").style.display="flex";loadAll()}
+ else{$("bAuth").textContent="התחברות עם Google";$("locked").style.display="flex";$("panel").style.display="none";
   if(u)$("locked").querySelector(".empty").textContent="החשבון "+u.email+" אינו חשבון הבעלים. אין גישה."}});
 $("bAuth").onclick=async()=>{if(fbUser)await firebase.auth().signOut();
  else try{await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())}catch(e){}};
@@ -84,14 +85,14 @@ async function loadAll(){
   $("invList").innerHTML=q.empty?'<div class="empty">עוד לא נוצרו הזמנות</div>':q.docs.map(d=>{const v=d.data();
    uses+=v.uses||0;if(!v.revoked&&(v.uses||0)<(v.maxUses||1))active++;
    const exp=v.expiresAt?new Date(v.expiresAt.toMillis()).toLocaleDateString("he-IL"):"-";
-   return `<div class="row"><span style="direction:ltr"><b>${esc(d.id)}</b><div class="sub">${v.uses||0}/${v.maxUses||1} שימושים · תוקף ${exp}${v.revoked?" · מבוטלת":""}</div></span><span class="tools"><button data-c="${esc(d.id)}" class="cp">העתק קישור</button><button data-c="${esc(d.id)}" class="rv sell">בטל</button></span></div>`}).join("");
+   return `<div class="row"><span style="direction:ltr"><b>${esc(d.id)}</b><div class="sub">${v.uses||0}/${v.maxUses||1} שימושים · תוקף ${exp}${v.revoked?" · מבוטלת":""}</div></span><span class="tools"><button data-c="${esc(d.id)}" class="cp">העתקת קישור</button><button data-c="${esc(d.id)}" class="rv sell">בטל</button></span></div>`}).join("");
   $("sInv").textContent=active;$("sUse").textContent=uses;
   $("invList").querySelectorAll(".cp").forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(location.origin+location.pathname.replace(/admin\.html.*$/,"")+"app.html?invite="+b.dataset.c);$("msg").textContent="קישור הזמנה הועתק"});
   $("invList").querySelectorAll(".rv").forEach(b=>b.onclick=async()=>{await fbDb.doc("invites/"+b.dataset.c).update({revoked:true});loadAll()})}
  catch(e){$("msg").textContent="invites: "+e.message}
  try{const m=await fbDb.collection("members").get();$("sMem").textContent=m.size;
   $("memList").innerHTML=m.empty?'<div class="empty">עוד אין משתמשים רשומים</div>':m.docs.map(d=>{const v=d.data();
-   return `<div class="row"><span style="direction:ltr">${esc(d.id)}<div class="sub">הצטרף ${v.joinedAt?new Date(v.joinedAt).toLocaleDateString("he-IL"):"-"} · הזמנה ${esc(v.via||"-")}</div></span><button class="sell dm" data-e="${esc(d.id)}" data-u="${esc(v.uid||"")}">מחק משתמש</button></div>`}).join("");
+   return `<div class="row"><span style="direction:ltr">${esc(d.id)}<div class="sub">הצטרף ${v.joinedAt?new Date(v.joinedAt).toLocaleDateString("he-IL"):"-"} · הזמנה ${esc(v.via||"-")}</div></span><button class="sell dm" data-e="${esc(d.id)}" data-u="${esc(v.uid||"")}">מחיקת גישה ותיק</button></div>`}).join("");
   $("memList").querySelectorAll(".dm").forEach(b=>b.onclick=async()=>{
    if(!confirm("למחוק את המשתמש "+b.dataset.e+"? הגישה והתיק שלו יימחקו מהענן."))return;
    await fbDb.doc("members/"+b.dataset.e).delete();

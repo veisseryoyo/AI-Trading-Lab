@@ -1,0 +1,47 @@
+/* Trading Room polish, informed by Unslop by Damir Sokolovsky, CC BY 4.0. */
+:root{color-scheme:dark;--bg:#111316;--card:#181b20;--card2:#22262d;--line:#323740;--tx:#f1f3f6;--mut:#aeb7c5;--ac:#83adff;--up:#72d6a3;--dn:#ff9295;--r:12px;--ease:cubic-bezier(.22,1,.36,1)}
+body{font-family:"Noto Sans Hebrew","Noto Sans",Arial,sans-serif;line-height:1.55;font-size:14px}
+h1,h2,b,strong{font-weight:600;letter-spacing:normal}
+button,input,select{min-height:36px;border-radius:8px}
+button,.btn{transition:background-color .16s var(--ease),color .16s var(--ease),border-color .16s var(--ease)}
+button:hover{background-color:#2c323b;filter:none}
+:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.num,bdi,.tile .v{font-variant-numeric:tabular-nums;unicode-bidi:isolate}
+.num{direction:ltr;text-align:left}
+button.buy{background:#dce8ff;color:#10203a;border-color:transparent;font-weight:600}
+button.buy:hover{background:#bed4ff}
+button.sell{background:var(--card2);color:var(--tx);border-color:var(--line)}
+button.sell:hover{background:#3b292e}
+:is(.tools,.ranges) button{min-height:32px}
+.room-header{padding:12px 24px;min-height:60px;background:var(--bg);backdrop-filter:none}
+.logo i{background:none;border:0;color:var(--ac);width:24px;height:24px}
+.badge{background:none;border:0;border-radius:0;color:var(--mut);padding:0;font-size:13px}
+.stats{gap:12px}
+.tile{padding:12px 16px}.tile .v{font-size:24px;font-weight:500;text-align:start}.tile .l,.sub{font-size:13px}
+.cols{grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:16px}.col{gap:16px}
+.card h2{font-size:14px;color:var(--tx);align-items:center;flex-wrap:wrap}
+.ranges button.on{color:var(--ac);background:var(--card2);border-color:var(--ac)}
+.sig{padding:12px 16px}.sig b{font-size:14px}.devil{font-size:13px}.conf{margin:8px 0}
+.pill{background:transparent;border-radius:4px;padding:0 4px;font-size:12px}.neu{color:var(--mut)}
+tr.sel{background:var(--card2)}tr.sel td:first-child{box-shadow:none;border-inline-start:2px solid var(--ac)}
+#reset,.dm{color:var(--dn)}.trade input.why{min-width:144px}
+#tip{background:var(--card2)}
+canvas#chart{height:304px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+#locked .card{max-width:560px;width:100%;min-height:124px;display:grid;align-content:center;gap:8px;margin-inline:auto}
+#locked h2{margin:0}
+.row>*{min-width:0;overflow-wrap:anywhere}.switch{flex-wrap:wrap}
+.landing main{max-width:1120px;padding:48px 24px;width:100%;justify-content:flex-start}
+.landing h2,.error h1{font-size:clamp(34px,5vw,58px);line-height:1.18;margin-block-end:16px;max-width:12ch}
+.landing .hero{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);align-items:center;gap:32px;margin-block-end:48px}
+.landing .lede{font-size:17px;line-height:1.6;margin-block-end:20px;max-width:38ch}
+.landing .cta{display:grid;justify-items:start;gap:12px;margin:0}.landing .feat{gap:12px;margin-block-end:24px}.landing .feat div,.landing .honest{padding:16px}
+a.btn{display:inline-flex;align-items:center;min-height:44px;border-radius:8px;background:#dce8ff;color:#10203a;padding:8px 16px;filter:none;font-weight:600}
+a.btn:hover{background:#bed4ff;filter:none}
+.demo-chart{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin:0;padding:20px;min-width:0}
+.demo-chart figcaption{display:flex;justify-content:space-between;gap:12px;color:var(--mut);font-size:13px;margin-block-start:12px;padding-block-start:12px;border-block-start:1px solid var(--line)}
+.demo-chart strong{display:block;font-size:24px;line-height:1.2}.demo-chart svg{display:block;inline-size:100%;block-size:auto;margin-block-start:16px}
+.error{justify-content:flex-start;align-items:start;text-align:start}.error main{width:min(100%,720px);margin:48px auto}.error h1{max-width:none}
+@media(max-width:960px){.cols{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}.room-header{padding:12px 16px}}
+@media(max-width:720px){.landing .hero{grid-template-columns:minmax(0,1fr);gap:24px;margin-block-end:24px}.landing main{padding:32px 16px}.landing h2{max-width:15ch}.demo-chart{padding:16px}}
+@media(max-width:480px){.room-header{flex-wrap:wrap;gap:8px}.room-header .logo{flex-basis:100%}.stats{gap:8px}.tile{padding:12px}.tile .v{font-size:20px}.tile .l{font-size:12px}canvas#chart{height:248px}.ranges button{padding-inline:8px}.card{padding:12px}.trade input.why{min-width:120px}.row{flex-wrap:wrap}.card h2 .tools{max-width:100%}.card select{max-width:100%}.badge{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}

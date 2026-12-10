@@ -7,7 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23161d2a'/%3E%3Cpath d='M4 17l5-5 3 3 7-8' stroke='%235b8cff' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M14 7h5v5' stroke='%235b8cff' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <meta name="description" content="חדר מסחר: תרגול מסחר במניות עם כסף דמה. תיק של $100,000, סיגנלים עם הסברים, חדר ניסויים ויומן החלטות. בלי שקל אמיתי.">
 <meta property="og:title" content="חדר מסחר | Trading Room">
-<meta property="og:description" content="ללמוד מסחר במניות בלי לסכן שקל: תיק דמה של $100,000, סיגנלים עם עורך דין שטן, וחדר ניסויים על נתוני עבר.">
+<meta property="og:description" content="מתרגלים מסחר בלי כסף אמיתי: תיק דמה של $100,000, יומן החלטות ובדיקת אסטרטגיות על נתוני עבר.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://veisseryoyo.github.io/AI-Trading-Lab/">
 <title>חדר מסחר | Trading Room</title>
@@ -35,25 +35,35 @@ footer{border-top:1px solid var(--line);padding:16px 24px;color:var(--mut);font-
 footer a{color:var(--mut)}
 @media(max-width:640px){.feat{grid-template-columns:1fr}h2{font-size:26px}}
 </style>
+<link rel="stylesheet" href="room.css">
 </head>
-<body>
-<header>
+<body class="landing">
+<header class="room-header">
   <div class="logo"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></i><div><h1>חדר מסחר</h1><div class="sub">Trading Room</div></div></div>
 </header>
 <main>
-  <h2>ללמוד מסחר במניות בלי לסכן שקל</h2>
-  <p class="lede">חדר מסחר הוא אתר תרגול אישי: מקבלים תיק דמה של $100,000, עוקבים אחרי מניות אמיתיות, קונים ומוכרים, ובודקים אם ההחלטות צדקו. הכל בכסף דמה, כדי ללמוד איך השוק עובד לפני שמסכנים משהו אמיתי.</p>
+ <section class="hero" aria-labelledby="hero-title"><div>
+  <h2 id="hero-title">מתרגלים מסחר בלי כסף אמיתי</h2>
+  <p class="lede">מתחילים עם תיק דמה של <bdi dir="ltr">$100,000</bdi>. בוחרים מניות, מתעדים החלטות ובודקים איך הן היו מסתדרות בשוק.</p>
   <div class="cta">
-    <a class="btn" href="app.html">כניסה לחדר המסחר</a>
-    <span class="note-line">אפשר גם בלי התחברות. סנכרון הענן נפתח לאט ובהזמנות בלבד: מי שיש קוד נכנס ראשון.</span>
-  </div>
+    <a class="btn" href="app.html">לפתוח את תיק הדמה</a>
+    <span class="note-line">אפשר לתרגל בלי חשבון. סנכרון ענן זמין בהזמנה בלבד.</span>
+  </div></div>
+  <figure class="demo-chart">
+    <div class="sub">יתרה התחלתית בתיק הדמה</div><strong><bdi dir="ltr">$100,000.00</bdi></strong>
+    <svg viewBox="0 0 420 124" role="img" aria-label="גרף להמחשה בלבד, לא נתוני שוק">
+      <path d="M0 16H420M0 48H420M0 80H420M0 112H420" fill="none" stroke="var(--line)"/>
+      <path d="M0 101L20 92 39 100 58 84 77 89 98 71 117 77 137 59 155 64 174 52 196 67 216 58 236 63 257 44 276 51 297 29 317 41 338 36 358 23 379 30 400 19 420 12" fill="none" stroke="var(--ac)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <figcaption><span>תיק הדמה</span><span>גרף להמחשה בלבד</span></figcaption>
+  </figure></section>
   <div class="feat">
-    <div><b>תיק דמה של $100,000</b><span>קניה ומכירה של מניות אמיתיות במחירים מעודכנים, עם יומן החלטות שבודק מי צדק.</span></div>
-    <div><b>סיגנלים והסברים</b><span>נפח חריג, תנועות חדות, RSI ו-Golden Cross. לכל סיגנל יש גם עורך דין שטן שמסביר למה הוא עלול לטעות.</span></div>
-    <div><b>חדר ניסויים</b><span>בדיקת אסטרטגיות על נתוני עבר, טבלת מובילים, וסימולטור משברים: מה היה קורה לתיק ב-2008 וב-2020.</span></div>
-    <div><b>סנכרון ענן בהזמנה</b><span>התחברות עם Google שומרת את התיק בענן לכל מכשיר. בשלב הראשון בהזמנה בלבד, עם מספר קודים מוגבל כדי שהמכסה החינמית תחזיק.</span></div>
+    <div><b>מסחר מדומה</b><span>קנייה ומכירה מדומות לפי מחירי שוק מושהים, עם יומן לתיעוד ההחלטות.</span></div>
+    <div><b>אותות שוק</b><span>נפח חריג, תנועות חדות, <bdi>RSI</bdi> וחציות ממוצעים. כל אות כולל גם סיבה להתייחס אליו בזהירות.</span></div>
+    <div><b>חדר ניסויים</b><span>בדיקת אסטרטגיות על נתוני עבר והשוואה להחזקה במניה. אפשר לדמות גם את משברי <bdi>2008</bdi> ו-<bdi>2020</bdi>.</span></div>
+    <div><b>סנכרון בהזמנה</b><span>לחברי הענן אפשר לשמור את תיק הדמה והיומן בין מכשירים דרך <bdi>Google</bdi>.</span></div>
   </div>
-  <div class="honest">זה כלי לימוד, לא ייעוץ השקעות. אין כאן כסף אמיתי ואי אפשר להפסיד או להרוויח. הנתונים מושהים ועשויים להיות שגויים. מי שרוצה להשקיע באמת צריך לדבר עם מבוגר ועם בעל רישיון.<br><br><b>פרטיות:</b> בלי התחברות לא נשמר כלום מחוץ לדפדפן שלך. עם התחברות Google, התיק והיומן נשמרים ב-Firebase של Google (שרת בישראל), ורק החשבון שלך יכול לקרוא אותם. אין פרסומות ולא מוכרים מידע. כפתור "מחק את המידע שלי" בתוך האפליקציה מוחק את הכל מהענן ומהדפדפן.</div>
+  <div class="honest"><strong>תרגול בלבד.</strong> אין קנייה של מניות בפועל. הנתונים מושהים ועשויים לכלול טעויות. זה לא ייעוץ השקעות.<br><br><strong>פרטיות.</strong> בלי התחברות, תיק הדמה והיומן נשמרים בדפדפן. אם מפעילים סנכרון, הם נשמרים גם ב-<bdi>Firebase</bdi> של <bdi>Google</bdi>.</div>
 </main>
 <footer>
   <span>נבנה כפרויקט לימוד · v1.0 · קוד פתוח ב-<a href="https://github.com/veisseryoyo/AI-Trading-Lab">GitHub</a></span>
