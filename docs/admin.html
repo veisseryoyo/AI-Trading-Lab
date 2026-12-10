@@ -56,7 +56,7 @@ button.buy{background:#0f3a24;border-color:#1f7a45}button.sell{background:#3d151
     <div id="invList"></div></section>
   <section class="card"><h2>משתמשים</h2><div id="memList"></div>
     <div class="sub" style="margin-top:8px">מחיקת משתמש מסירה את הגישה שלו ומוחקת את התיק שלו מהענן. רק ספירות ואימיילים מוצגים כאן, שום תוכן של תיקים.</div></section>
-  <div id="msg"></div>
+  <div id="msg" role="status"></div>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -95,9 +95,14 @@ async function loadAll(){
    return `<div class="row"><span style="direction:ltr">${esc(d.id)}<div class="sub">הצטרף ${v.joinedAt?new Date(v.joinedAt).toLocaleDateString("he-IL"):"-"} · הזמנה ${esc(v.via||"-")}</div></span><button class="sell dm" data-e="${esc(d.id)}" data-u="${esc(v.uid||"")}">מחיקת גישה ותיק</button></div>`}).join("");
   $("memList").querySelectorAll(".dm").forEach(b=>b.onclick=async()=>{
    if(!confirm("למחוק את המשתמש "+b.dataset.e+"? הגישה והתיק שלו יימחקו מהענן."))return;
-   await fbDb.doc("members/"+b.dataset.e).delete();
-   if(b.dataset.u)await fbDb.doc("users/"+b.dataset.u+"/data/portfolio").delete().catch(()=>{});
-   $("msg").textContent="המשתמש נמחק";loadAll()})}
+   if(!b.dataset.u){$("msg").textContent="לא ניתן למחוק: חסר מזהה החשבון. לא בוצעה מחיקה.";return}
+   b.disabled=true;
+   try{const batch=fbDb.batch();
+    batch.delete(fbDb.doc("users/"+b.dataset.u+"/data/portfolio"));
+    batch.delete(fbDb.doc("members/"+b.dataset.e));
+    await batch.commit();$("msg").textContent="הגישה הוסרה ותיק הענן נמחק";await loadAll();
+   }catch(e){$("msg").textContent="המחיקה לא אושרה. רענן את הרשימה לפני ניסיון נוסף."}
+   finally{b.disabled=false}})}
  catch(e){$("msg").textContent="members: "+e.message}}
 $("bNew").onclick=async()=>{const n=Math.max(1,Math.min(50,Math.floor(+$("invUses").value)||1)),days=Math.max(1,Math.min(365,Math.floor(+$("invDays").value)||7)),code=newCode();
  try{await fbDb.doc("invites/"+code).set({createdBy:fbUser.uid,maxUses:n,uses:0,claimedBy:[],revoked:false,createdAt:Date.now(),expiresAt:new Date(Date.now()+days*864e5)});

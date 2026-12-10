@@ -40,7 +40,7 @@ button{cursor:pointer;transition:filter .15s}button:hover{filter:brightness(1.25
 button.buy{background:#0f3a24;border-color:#1f7a45}button.sell{background:#3d151b;border-color:#8a2d38}
 .trade{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}.trade input{width:84px}.trade input.why{flex:1;min-width:150px}
 .news li{list-style:none;padding:9px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.45}.news{margin:0;padding:0}.news a{color:var(--tx);text-decoration:none}.news a:hover{color:var(--ac)}
-.tools{display:flex;gap:6px;flex-wrap:wrap}.tools button{font-size:12px;padding:5px 10px}
+#syncChoice[hidden]{display:none}.tools{display:flex;gap:6px;flex-wrap:wrap}.tools button{font-size:12px;padding:5px 10px}
 .empty{color:var(--mut);font-size:13px;padding:8px 0}
 #msg{font-size:12px;color:var(--mut);min-height:16px;margin-top:6px}
 .jr td{font-size:13px}
@@ -81,13 +81,14 @@ canvas#bt{width:100%;height:150px;display:block}
         <div id="chartBox"><canvas id="chart"></canvas><div id="tip"></div></div>
         <div class="ind" id="ind"></div>
         <div class="trade"><input id="qty" type="number" min="1" value="1" aria-label="כמות"><input id="why" class="why" aria-label="סיבה לעסקה" dir="auto" placeholder="סיבה לעסקה"><button class="buy" id="bBuy">קנייה מדומה</button><button class="sell" id="bSell">מכירה מדומה</button></div>
-        <div id="msg"></div></section>
+        <div id="msg" role="status"></div></section>
       <section class="card"><h2>מניות במעקב</h2><div class="scroll"><table><thead><tr><th>מניה</th><th class="num">מחיר</th><th class="num">שינוי</th><th><span class="learn" title="נפח מסחר ביחס לממוצע 20 ימים. מעל 1.8 נחשב חריג.">נפח</span></th><th><span class="learn" title="ניקוד פשוט לפי מילים בכותרות החדשות. אינו תחזית.">סנטימנט</span></th><th class="hm">30 יום</th></tr></thead><tbody id="wl"></tbody></table></div></section>
     </div>
     <div class="col">
       <section class="card"><h2><span>התיק שלי</span><span class="tools"><button id="bExp">ייצוא</button><button id="bImp">ייבוא</button><button id="bLink">קישור למכשיר אחר</button><button id="bDelete">מחיקת תיק ויומן</button><button id="reset" class="sell" style="margin-inline-start:auto">איפוס תיק</button></span></h2>
         <div class="scroll"><table><thead><tr><th>מניה</th><th class="num">כמות</th><th class="num">עלות ממוצעת</th><th class="num">רווח/הפסד</th></tr></thead><tbody id="pos"></tbody></table></div>
-        <canvas id="eq"></canvas><div class="sub" id="saveInfo" style="margin-top:8px"></div>
+        <canvas id="eq"></canvas><div class="sub" id="saveInfo" role="status" style="margin-top:8px"></div><div class="tools" id="syncChoice" hidden><button id="useCloud">טען את התיק מהענן</button><button id="useLocal">החלף את תיק הענן בתיק הזה</button></div>
+        <div class="sub" id="deleteStatus" role="status"></div>
         <input type="file" id="file" accept=".json" style="display:none"></section>
       <section class="card"><h2>יומן החלטות</h2><div class="scroll"><table class="jr"><tbody id="log"></tbody></table></div><div class="empty" id="logEmpty">אפשר לתעד את הסיבה לכל עסקה. ההחלטות נשמרות כאן.</div></section>
       <section class="card"><h2 id="nTitle">חדשות</h2><ul class="news" id="news"></ul></section>
@@ -106,6 +107,9 @@ canvas#bt{width:100%;height:150px;display:block}
 <script>
 const START=100000,KEY="tradingroom.v1",BAK="tradingroom.v1.bak";
 let D=null,sel=null,range=125;
+const params=new URLSearchParams(location.search), selfTest=params.has("selftest");
+const store=selfTest?new Map():null;
+const storage=selfTest?{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)}:localStorage;
 const $=id=>document.getElementById(id);
 const fmt=(n,d=2)=>n.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
 const usd=n=>(n<0?"-":"")+"$"+fmt(Math.abs(n));
@@ -115,63 +119,132 @@ function valid(s){return s&&typeof s==="object"&&typeof s.cash==="number"&&isFin
 function norm(s){s.hist=Array.isArray(s.hist)?s.hist:[];s.v=2;s.created=s.created||Date.now();return s}
 function load(){
   const fromHash=()=>{try{if(location.hash.startsWith("#p=")){const o=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))));if(valid(o))return norm(o)}}catch(e){}return null};
-  const h=fromHash();if(h&&confirm("נמצא תיק בקישור. לטעון אותו במקום התיק במכשיר הזה?")){history.replaceState(null,"",location.pathname);return h}
-  for(const k of [KEY,BAK]){try{const s=JSON.parse(localStorage.getItem(k));if(valid(s))return norm(s)}catch(e){}}
+  const h=selfTest?null:fromHash();if(h&&confirm("נמצא תיק בקישור. לטעון אותו במקום התיק במכשיר הזה?")){history.replaceState(null,"",location.pathname+location.search);importedFromLink=true;return h}
+  for(const k of [KEY,BAK]){try{const s=JSON.parse(storage.getItem(k));if(valid(s))return norm(s)}catch(e){}}
   return blank()}
+let importedFromLink=false;
 let P=load();
-function save(){try{const old=localStorage.getItem(KEY);if(old)localStorage.setItem(BAK,old);P.saved=Date.now();localStorage.setItem(KEY,JSON.stringify(P));if(fbUser&&fbDb)fbSave();return true}catch(e){$("msg").textContent="לא הצלחתי לשמור בדפדפן. השתמש בייצוא.";return false}}
+if(importedFromLink){P.saved=Date.now();saveLocal()}
+function saveLocal(){try{const old=storage.getItem(KEY);if(old)storage.setItem(BAK,old);storage.setItem(KEY,JSON.stringify(P));return true}catch(e){$("msg").textContent="לא הצלחתי לשמור בדפדפן. השתמש בייצוא.";return false}}
+function save(){P.saved=Date.now();const ok=saveLocal();if(ok&&session?.ready&&!deleting)fbSave(session);return ok}
 const FB_CFG={apiKey:"AIzaSyAl6-0qloTCWFD-RgIR-WNuY7gvJ-yyn8A",authDomain:"ethereal-shine-390620.firebaseapp.com",projectId:"ethereal-shine-390620",storageBucket:"ethereal-shine-390620.firebasestorage.app",messagingSenderId:"947936030306",appId:"1:947936030306:web:7033d4cf6a150074e76b3b"};
-let fbUser=null,fbDb=null;
-async function fbSave(){if(!fbUser||!fbDb)return;try{await fbDb.doc("users/"+fbUser.uid+"/data/portfolio").set({state:JSON.parse(JSON.stringify(P)),updated:Date.now()})}catch(e){$("saveInfo").textContent="הענן לא זמין כרגע. התיק נשמר בדפדפן."}}
+let fbUser=null,fbDb=null,session=null,authPending=false,authWorking=false,deleting=false,claiming=false;
 const OWNER="veisseryoyo@gmail.com";
-let fbMember=false,pendingInvite=new URLSearchParams(location.search).get("invite");
-async function afterAccess(u){$("saveInfo").textContent="מסונכן לענן: "+(u.email||"");
- try{const d=await fbDb.doc("users/"+u.uid+"/data/portfolio").get();
-  if(d.exists&&valid(d.data().state)){const r=norm(d.data().state);
-   if((r.saved||0)>(P.saved||0)){P=r;snap();save();render()}else await fbSave()}
-  else await fbSave()}
- catch(e){$("saveInfo").textContent="שגיאה בסנכרון הענן. התיק נשמר בדפדפן."}}
-async function onFbUser(u){fbUser=u||null;const b=$("bAuth");
- if(u){b.textContent="התנתקות";
-  if(u.email===OWNER){fbMember=true;hideGate();afterAccess(u)}
-  else{try{const m=await fbDb.doc("members/"+u.email).get();
-    if(m.exists){fbMember=true;hideGate();afterAccess(u)}
-    else showGate()}
-   catch(e){showGate()}}}
- else{fbMember=false;b.textContent="התחברות עם Google";hideGate()}}
-function showGate(){$("gate").style.display="";$("saveInfo").textContent="התיק נשמר בדפדפן בלבד. לסנכרון ענן צריך קוד הזמנה.";
- if(pendingInvite){$("gateCode").value=pendingInvite;const c=pendingInvite;pendingInvite=null;claimInvite(c)}}
+let pendingInvite=params.get("invite");
+const portfolioRef=u=>fbDb.doc("users/"+u.uid+"/data/portfolio");
+const clone=o=>JSON.parse(JSON.stringify(o));
+function stable(o){if(!o||typeof o!=="object")return JSON.stringify(o);if(Array.isArray(o))return "["+o.map(stable).join(",")+"]";return "{"+Object.keys(o).sort().map(k=>JSON.stringify(k)+":"+stable(o[k])).join(",")+"}"}
+const revision=d=>d.exists?stable(d.data()):null;
+const core=p=>stable({cash:p.cash,pos:p.pos,log:p.log});
+const hasLocal=p=>p.log.length>0||Object.keys(p.pos).length>0||p.cash!==START;
+function syncStatus(text){if(session)session.status=text;showSaveInfo()}
+function showSaveInfo(){const local=P.saved?"נשמר בדפדפן: "+new Date(P.saved).toLocaleString("he-IL"):"טרם נשמר בדפדפן";
+ $("saveInfo").textContent=session?.status?session.status+" · "+local:local}
+function chooseSync(s,d){s.pending=d;$("useCloud").hidden=!d.exists;$("useLocal").textContent=d.exists?"החלף את תיק הענן בתיק הזה":"שמור את התיק הזה בענן";$("syncChoice").hidden=false;syncStatus("יש תיק שונה בענן. לא שינינו אותו. בחר איזה תיק לשמור.")}
+async function fbSave(s){
+ const state=clone(P),ref=portfolioRef(s.user);
+ syncStatus("ממתין לשמירה בענן");
+ s.writes=s.writes.then(async()=>{
+  if(session!==s||!s.ready||deleting)return;
+  try{
+   const next={state,updated:Date.now()};
+   await fbDb.runTransaction(async tx=>{
+    const current=await tx.get(ref);
+    if(session!==s||!s.ready||deleting)throw new Error("session-ended");
+    if(revision(current)!==s.revision)throw new Error("portfolio-conflict");
+    tx.set(ref,next);
+   });
+   if(session===s){s.revision=stable(next);if(!deleting)syncStatus("נשמר בענן")}
+  }catch(e){if(session!==s||deleting)return;s.ready=false;syncStatus(e.message==="portfolio-conflict"?"התיק בענן השתנה במכשיר אחר. התחבר מחדש כדי לבחור תיק.":"השמירה בענן נכשלה. כדי לנסות שוב, התנתק והתחבר מחדש.")}
+ });
+ return s.writes;
+}
+async function afterAccess(s){
+ hideGate();s.member=true;syncStatus("בודק אם יש תיק בענן…");
+ try{
+  const d=await portfolioRef(s.user).get({source:"server"});
+  if(session!==s||deleting)return;
+  if(d.exists&&!valid(d.data().state)){syncStatus("לא ניתן לקרוא את תיק הענן. לא שינינו אותו.");return}
+  s.revision=revision(d);
+  if(!d.exists){if(hasLocal(P)){chooseSync(s,d);syncStatus("אין תיק בענן. בחר אם להעלות את התיק מהמכשיר הזה.")}else{s.ready=true;syncStatus("עדיין אין תיק בענן. השינויים הבאים יסונכרנו.")}return}
+  const remote=norm(d.data().state);
+  if(core(remote)===core(P)){s.ready=true;syncStatus("התיק תואם לענן");return}
+  if(!hasLocal(P)&&!P.saved){applyCloud(s,remote);return}
+  chooseSync(s,d);
+ }catch(e){if(session===s&&!deleting)syncStatus("לא ניתן לקרוא את תיק הענן. לא שינינו אותו.")}
+}
+function applyCloud(s,state){P=norm(state);if(!saveLocal()){syncStatus("תיק הענן נטען, אך השמירה בדפדפן נכשלה")}else syncStatus("תיק הענן נטען");s.ready=true;if(D)render()}
+$("useCloud").onclick=()=>{const s=session;if(deleting||!s?.pending?.exists)return;
+ if(!confirm("לטעון את תיק הענן במקום התיק בדפדפן? אפשר לייצא את התיק הזה קודם."))return;
+ const d=s.pending;s.pending=null;$("syncChoice").hidden=true;applyCloud(s,d.data().state)};
+$("useLocal").onclick=()=>{const s=session;if(deleting||!s?.pending)return;
+ if(!confirm(s.pending.exists?"להחליף את התיק בענן בתיק שמוצג כאן?":"להעלות את תיק הדמה שמוצג כאן לחשבון הענן המחובר?"))return;
+ s.pending=null;$("syncChoice").hidden=true;s.ready=true;save()};
+async function onFbUser(u){authPending=false;fbUser=u||null;const b=$("bAuth");
+ $("syncChoice").hidden=true;hideGate();
+ const s=session=u?{user:u,member:false,ready:false,pending:null,revision:null,writes:Promise.resolve(),status:""}:null;
+ b.textContent=u?"התנתקות":"התחברות עם Google";
+ if(!u){showSaveInfo();return}
+ if(u.email===OWNER){await afterAccess(s);return}
+ syncStatus("בודק גישה לענן…");
+ try{const m=await fbDb.doc("members/"+u.email).get({source:"server"});
+  if(session!==s||deleting)return;
+  if(m.exists)await afterAccess(s);else showGate();
+ }catch(e){if(session===s&&!deleting)showGate()}}
+function showGate(){$("gate").style.display="";syncStatus("סנכרון לענן דורש קוד הזמנה.");
+ if(pendingInvite){$("gateCode").value=pendingInvite;pendingInvite=null}}
 function hideGate(){$("gate").style.display="none"}
-async function claimInvite(code){code=(code||"").trim().toUpperCase();const gm=$("gateMsg");if(!fbUser||!fbDb)return;
+async function claimInvite(code){code=(code||"").trim().toUpperCase();const gm=$("gateMsg");const s=session;if(!s||!fbDb||deleting||claiming)return;const u=s.user;
  if(!/^[A-Z2-9]{6,12}$/.test(code)){gm.textContent="קוד לא תקין";return}
- const ref=fbDb.doc("invites/"+code);
+ const ref=fbDb.doc("invites/"+code);claiming=$("bClaim").disabled=true;
  try{await fbDb.runTransaction(async tx=>{const d=await tx.get(ref);
    if(!d.exists)throw new Error("הקוד לא נמצא");
    const v=d.data();
    if(v.revoked)throw new Error("ההזמנה בוטלה");
    if((v.uses||0)>=(v.maxUses||1))throw new Error("ההזמנה נוצלה עד הסוף");
    if(v.expiresAt&&v.expiresAt.toMillis()<Date.now())throw new Error("פג תוקף ההזמנה");
-   if((v.claimedBy||[]).includes(fbUser.email))throw new Error("כבר מימשת את ההזמנה הזאת");
-   tx.update(ref,{uses:(v.uses||0)+1,claimedBy:[...(v.claimedBy||[]),fbUser.email]});
-   tx.set(fbDb.doc("members/"+fbUser.email),{uid:fbUser.uid,joinedAt:Date.now(),via:code})});
-  fbMember=true;hideGate();afterAccess(fbUser);gm.textContent=""}
- catch(e){gm.textContent=e.message||"מימוש נכשל. ייתכן שההרשמה עוד סגורה."}}
+   if((v.claimedBy||[]).includes(u.email))throw new Error("כבר מימשת את ההזמנה הזאת");
+   tx.update(ref,{uses:(v.uses||0)+1,claimedBy:[...(v.claimedBy||[]),u.email]});
+   tx.set(fbDb.doc("members/"+u.email),{uid:u.uid,joinedAt:Date.now(),via:code})});
+  if(session===s){gm.textContent="";await afterAccess(s)}}
+ catch(e){gm.textContent=e.message||"מימוש נכשל. ייתכן שההרשמה עוד סגורה."}finally{claiming=$("bClaim").disabled=false}}
 $("bClaim").onclick=()=>claimInvite($("gateCode").value);
 $("bNoCloud").onclick=hideGate;
 function newCode(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(const x of crypto.getRandomValues(new Uint8Array(8)))s+=a[x%a.length];return s}
-$("bDelete").onclick=async()=>{if(!confirm("למחוק את כל המידע שלך מהענן ומהדפדפן? אי אפשר לשחזר."))return;
- try{if(fbUser&&fbDb){await fbDb.doc("users/"+fbUser.uid+"/data/portfolio").delete().catch(()=>{});
-   if(fbUser.email!==OWNER)await fbDb.doc("members/"+fbUser.email).delete().catch(()=>{})}
-  localStorage.removeItem(KEY);localStorage.removeItem(BAK);P=blank();
-  if(fbUser)await firebase.auth().signOut();render();$("msg").textContent="המידע נמחק"}
- catch(e){$("msg").textContent="שגיאה במחיקה"}};
-function fbInit(){if(typeof firebase==="undefined"){$("bAuth").style.display="none";return}
- try{firebase.initializeApp(FB_CFG);fbDb=firebase.firestore();firebase.auth().onAuthStateChanged(onFbUser)}catch(e){$("bAuth").style.display="none"}}
-$("bAuth").onclick=async()=>{if(typeof firebase==="undefined")return;
- if(fbUser){await firebase.auth().signOut()}
- else{try{await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())}catch(e){if(e&&e.code!=="auth/popup-closed-by-user")$("msg").textContent="ההתחברות נכשלה"}}};
+$("bDelete").onclick=async()=>{
+ const msg=$("deleteStatus");
+ if(authPending||authWorking){msg.textContent="מחכים לבדיקת ההתחברות. אפשר לנסות שוב בעוד רגע.";return}
+ if(deleting||claiming||!confirm("למחוק את תיק הדמה והיומן מהדפדפן ומחשבון הענן המחובר, אם יש? לפני כן אפשר לייצא גיבוי."))return;
+ const s=session, button=$("bDelete"),auth=$("bAuth");
+ msg.textContent="מוחק את התיק והיומן…";
+ deleting=button.disabled=auth.disabled=true;
+ let cloudDeleted=false,localDeleted=false;
+ try{
+  if(s){await s.writes;if(session!==s)throw new Error("session-ended");
+   const u=s.user,batch=fbDb.batch();
+   batch.delete(portfolioRef(u));
+   if(u.email!==OWNER)batch.delete(fbDb.doc("members/"+u.email));
+   await batch.commit();cloudDeleted=true;s.ready=false;s.pending=null;$("syncChoice").hidden=true;
+  }
+  storage.removeItem(KEY);storage.removeItem(BAK);P=blank();localDeleted=true;
+  if(D)render();else showSaveInfo();
+  if(s)await firebase.auth().signOut();
+  msg.textContent=s?"התיק והיומן נמחקו מהדפדפן ומהענן":"התיק והיומן נמחקו מהדפדפן הזה";
+ }catch(e){
+  if(session===s&&s){s.ready=false;syncStatus(cloudDeleted?"תיק הענן נמחק; הסנכרון כבוי":"מחיקת תיק הענן לא אושרה; הסנכרון הושהה")}
+  msg.textContent=localDeleted?"התיק נמחק, אבל ההתנתקות נכשלה. נסה להתנתק שוב.":cloudDeleted?"תיק הענן נמחק, אך הניקוי בדפדפן לא הושלם.":s?"מחיקת תיק הענן לא אושרה. התיק בדפדפן לא נמחק.":"המחיקה מהדפדפן לא הושלמה.";
+ }finally{deleting=button.disabled=auth.disabled=false}
+};
+function fbInit(){if(selfTest||typeof firebase==="undefined"){$("bAuth").style.display="none";return}
+ try{firebase.initializeApp(FB_CFG);fbDb=firebase.firestore();authPending=true;firebase.auth().onAuthStateChanged(onFbUser,()=>{authPending=false;$("bAuth").style.display="none"})}catch(e){authPending=false;$("bAuth").style.display="none"}}
+$("bAuth").onclick=async()=>{if(selfTest||deleting||authWorking||!fbDb)return;
+ authWorking=$("bAuth").disabled=true;
+ try{if(fbUser){await firebase.auth().signOut()}
+  else await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider());
+ }catch(e){if(e?.code!=="auth/popup-closed-by-user")$("msg").textContent="פעולת ההתחברות או ההתנתקות נכשלה"}
+ finally{authWorking=$("bAuth").disabled=false}};
 fbInit();
-if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+if(!selfTest&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 function totals(){let inv=0,prevInv=0;for(const [t,p] of Object.entries(P.pos)){const s=D.stocks[t],px=s?s.price:p.avg,pv=s?s.prev:p.avg;inv+=px*p.qty;prevInv+=pv*p.qty}return{inv,tot:P.cash+inv,day:inv-prevInv}}
 function snap(){const t=totals().tot,L=P.hist.at(-1);if(!L||Date.now()-L.t>20*60*1000||Math.abs(L.v-t)>.01){P.hist.push({t:Date.now(),v:+t.toFixed(2)});if(P.hist.length>600)P.hist.splice(0,P.hist.length-600)}}
 function spark(c,vals,col){const x=c.getContext("2d"),w=c.width=168,h=c.height=56;x.clearRect(0,0,w,h);const mn=Math.min(...vals),mx=Math.max(...vals);x.strokeStyle=col;x.lineWidth=2.5;x.lineJoin="round";x.beginPath();vals.forEach((v,i)=>{const px=i/(vals.length-1)*w,py=h-5-(v-mn)/((mx-mn)||1)*(h-10);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
@@ -212,18 +285,18 @@ function render(){const T=totals(),pl=T.tot-START;$("total").textContent=usd(T.t
  $("pos").innerHTML=rows||'<tr><td colspan="4" class="empty">עדיין אין מניות בתיק. העסקאות המדומות יופיעו כאן.</td></tr>';
  $("log").innerHTML=P.log.slice().reverse().slice(0,40).map(l=>`<tr><td>${new Date(l.t).toLocaleDateString("he-IL")}</td><td class="${l.side==="buy"?"up":"dn"}">${l.side==="buy"?"קנה":"מכר"} ${l.qty} ${esc(l.sym)} ב-${fmt(l.px)}</td><td class="sub"><bdi>${esc(l.why||"")}</bdi></td></tr>`).join("");
  $("logEmpty").style.display=P.log.length?"none":"block";if(P.log.length)$("logEmpty").style.display="block",$("logEmpty").textContent=journalScore();renderCrisis();
- $("saveInfo").textContent=P.saved?"שמירה בדפדפן: "+new Date(P.saved).toLocaleString("he-IL")+". להעברה למכשיר אחר: ייצוא או קישור.":"";eq()}
-function trade(side){if(!sel)return;const q=Math.floor(+$("qty").value),px=D.stocks[sel].price,m=$("msg");if(!(q>=1)){m.textContent="כמות לא תקינה";return}
+ showSaveInfo();eq()}
+function trade(side){if(deleting||!sel)return;const q=Math.floor(+$("qty").value),px=D.stocks[sel].price,m=$("msg");if(!(q>=1)){m.textContent="כמות לא תקינה";return}
  if(side==="buy"){if(q*px>P.cash+1e-9){m.textContent="אין מספיק כסף דמה";return}const p=P.pos[sel]||{qty:0,avg:0};p.avg=(p.avg*p.qty+px*q)/(p.qty+q);p.qty+=q;P.pos[sel]=p;P.cash=+(P.cash-q*px).toFixed(2)}
  else{const p=P.pos[sel];if(!p||p.qty<q){m.textContent="אין לך מספיק מניות למכירה";return}p.qty-=q;P.cash=+(P.cash+q*px).toFixed(2);if(!p.qty)delete P.pos[sel]}
  P.log.push({t:Date.now(),side,sym:sel,qty:q,px,why:$("why").value.trim()});snap();const ok=save();$("why").value="";m.textContent=ok?"בוצע ונשמר (כסף דמה)":"בוצע, אך לא נשמר";render()}
 $("bRun").onclick=runLab;$("strat").onchange=runLab;
 $("bBuy").onclick=()=>trade("buy");$("bSell").onclick=()=>trade("sell");
 for(const id of["qty","why"])$(id).addEventListener("keydown",e=>{if(e.key==="Enter")trade("buy")});
-$("reset").onclick=()=>{if(confirm("לאפס את תיק הדמה ל-$100,000? כל העסקאות והיומן יימחקו, גם בענן. אפשר לשחזר רק מקובץ ייצוא.")){P=blank();snap();save();render();$("msg").textContent="התיק אופס ל-$100,000"}};
+$("reset").onclick=()=>{if(!D||deleting)return;if(confirm("לאפס את תיק הדמה ל-$100,000? האיפוס יחול בדפדפן ויסונכרן לענן רק אם הסנכרון פעיל. אפשר לייצא גיבוי קודם.")){P=blank();snap();const ok=save();render();$("msg").textContent=ok?"התיק אופס ל-$100,000 בדפדפן":"התיק אופס, אך לא נשמר בדפדפן"}};
 $("bExp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(P,null,1)],{type:"application/json"}));a.download="trading-room-portfolio.json";a.click()};
 $("bImp").onclick=()=>$("file").click();
-$("file").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(!valid(o))throw 0;P=norm(o);save();render();$("msg").textContent="התיק יובא"}catch(x){$("msg").textContent="קובץ לא תקין"}})};
+$("file").onchange=e=>{const f=e.target.files[0];if(!f||!D||deleting)return;f.text().then(t=>{if(deleting)return;try{const o=JSON.parse(t);if(!valid(o))throw 0;P=norm(o);save();render();$("msg").textContent="התיק יובא"}catch(x){$("msg").textContent="קובץ לא תקין"}})};
 $("bLink").onclick=()=>{const u=location.origin+location.pathname+"#p="+btoa(unescape(encodeURIComponent(JSON.stringify(P))));(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>$("msg").textContent="הקישור הועתק. פתח אותו במכשיר השני (הוא מכיל את התיק שלך, אל תשתף).",()=>prompt("העתק את הקישור:",u))};
 addEventListener("resize",()=>{if(D&&sel){chart();eq()}});
 
@@ -259,29 +332,28 @@ function indicators(){const s=D.stocks[sel],f=v=>v==null?"-":fmt(v),r=s.rsi;
 function journalScore(){const buys=P.log.filter(l=>l.side==="buy"&&D.stocks[l.sym]);if(!buys.length)return"";let ok=0,tie=0;for(const l of buys){const p=D.stocks[l.sym].price;if(Math.abs(p-l.px)<.005)tie++;else if(p>l.px)ok++}const n=buys.length-tie;return n?`${ok} מתוך ${n} קניות מעל מחיר הקנייה, לפי הנתונים האחרונים`:"אין עדיין שינוי במחיר מאז הקנייה"}
 
 fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{D=d;const ageH=(Date.now()-new Date(d.updated).getTime())/36e5;$("upd").textContent="עודכן: "+new Date(d.updated).toLocaleString("he-IL")+" · נתונים מושהים"+(ageH>20?" · העדכון בן יותר מ-20 שעות":"");if(ageH>20)$("upd").style.color="#fbbf24";
- renderSignals();snap();save();select(Object.keys(d.stocks)[0]);render();leaderboard();fetch("crises.json").then(r=>r.json()).then(c=>{CR=c;renderCrisis()}).catch(()=>{})}).catch(()=>{$("upd").textContent="שגיאה בטעינת נתונים"});
-if(location.search.includes("seed")){addEventListener("load",()=>setTimeout(()=>{if(!Object.keys(P.pos).length){select("NVDA");$("qty").value=25;$("why").value="בדיקה: הסיגנל נראה מעניין";trade("buy");select("MSFT");$("qty").value=10;$("why").value="חדשות חיוביות";trade("buy")}},700))}
-if(location.search.includes("selftest")){addEventListener("load",()=>setTimeout(()=>{const r=[],ok=(n,c)=>r.push((c?"PASS ":"FAIL ")+n);
+ renderSignals();snap();select(Object.keys(d.stocks)[0]);render();leaderboard();fetch("crises.json").then(r=>r.json()).then(c=>{CR=c;renderCrisis()}).catch(()=>{});if(selfTest)runSelfTest()}).catch(()=>{$("upd").textContent="שגיאה בטעינת נתונים"});
+function runSelfTest(){const r=[],ok=(n,c)=>r.push((c?"PASS ":"FAIL ")+n);
  P=blank();select("AAPL");const px=D.stocks.AAPL.price;
  $("qty").value=10;trade("buy");ok("buy cash",Math.abs(P.cash-(START-10*px))<.01);
  $("qty").value=1e9;trade("buy");ok("overbuy blocked",P.pos.AAPL.qty===10);
  $("qty").value=-3;trade("sell");ok("negative blocked",P.pos.AAPL.qty===10);
  $("qty").value=11;trade("sell");ok("oversell blocked",P.pos.AAPL.qty===10);
  $("why").value="<b>x</b>";$("qty").value=2;trade("buy");render();ok("xss escaped",!$("log").innerHTML.includes("<b>x"));
- ok("persisted to storage",JSON.parse(localStorage.getItem(KEY)).pos.AAPL.qty===12);
+ ok("persisted to storage",JSON.parse(storage.getItem(KEY)).pos.AAPL.qty===12);
  const keep=JSON.stringify(P);P=load();ok("reload keeps portfolio",JSON.stringify(P)===keep||P.pos.AAPL.qty===12);
  D.updated="x";D.stocks.AAPL.price=px*1.1;render();ok("data refresh keeps positions + new value",P.pos.AAPL.qty===12&&parseFloat($("total").textContent.replace(/[$,]/g,""))>START);
- localStorage.setItem(KEY,"{broken");P=load();ok("corrupt main falls back to backup",valid(P)&&P.pos.AAPL?.qty>=10);
+ storage.setItem(KEY,"{broken");P=load();ok("corrupt main falls back to backup",valid(P)&&P.pos.AAPL?.qty>=10);
  P=load();$("qty").value=P.pos.AAPL.qty;trade("sell");ok("sell all",!P.pos.AAPL);
  {const up=Array.from({length:120},(_,i)=>100+i),b=backtest(up,"mom");ok("backtest: uptrend momentum ~ buy&hold",b.ret>0&&b.ret<=b.hold+1e-9);const dn=Array.from({length:120},(_,i)=>200-i),b2=backtest(dn,"mom");ok("backtest: downtrend stays in cash",Math.abs(b2.ret)<1e-9&&b2.trades===0);const q=backtest(D.stocks.AAPL.closes,"rsi");ok("backtest: finite metrics",isFinite(q.ret)&&isFinite(q.dd)&&q.dd<=0)}
  ok("leaderboard rows",$("lead").children.length===3);
- ok("firebase sdk loaded",typeof firebase!=="undefined");
+ ok("cloud disabled for self-test",!fbDb);
  ok("auth button present",!!$("bAuth"));
  ok("gate hidden signed-out",$("gate").style.display==="none");
  ok("invite code generator",/^[A-Z2-9]{8}$/.test(newCode()));
  ok("favicon linked",!!document.querySelector("link[rel=icon]"));
  ok("staleness line present",$("upd").textContent.includes("עודכן"));
- P=blank();save();document.title=r.join(" | ")},900))}
+ P=blank();save();document.title=r.join(" | ")}
 </script>
 </body>
 </html>
