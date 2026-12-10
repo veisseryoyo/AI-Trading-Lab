@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0a0e17">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23161d2a'/%3E%3Cpath d='M4 17l5-5 3 3 7-8' stroke='%235b8cff' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M14 7h5v5' stroke='%235b8cff' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <title>חדר מסחר | Trading Room</title>
 <style>
 /* design pass with unslop by Damir Sokolovsky (@heydamir), CC BY 4.0 */
@@ -97,7 +98,7 @@ canvas#bt{width:100%;height:150px;display:block}
  <div class="two"><section class="card"><h2>סימולטור משברים: מה היה קורה לתיק שלך</h2><div id="crisis"></div><div class="sub" style="margin-top:8px">פשטות: המניות בתיק יורדות כמו מדד S&amp;P 500, המזומן לא משתנה. במציאות כל מניה שונה.</div></section>
  <section class="card"><h2>מילון קצר</h2><div class="sub" style="line-height:1.9"><b>RSI</b>: מדד 0-100 למומנטום. מעל 70 "חם מדי", מתחת 30 "קר מדי".<br><b>ממוצע נע 50/200</b>: ממוצע המחיר ב-50/200 ימים אחרונים. חציה של 50 מעל 200 נקראת Golden Cross.<br><b>נפח</b>: כמה מניות נסחרו. נפח חריג אומר שמשהו קורה.<br><b>Drawdown</b>: הירידה הגדולה ביותר מהשיא לשפל.<br><b>Backtest</b>: בדיקה איך כלל היה עובד בעבר.<br><b>סיגמא</b>: כמה תנועה חריגה ביחס למה שרגיל.</div></section></div>
 </div>
-<div class="note">נתונים מושהים ועשויים להיות שגויים. כלי לימוד ולא ייעוץ השקעות. אין כאן כסף אמיתי. התיק נשמר בדפדפן שלך, ובענן אם התחברת עם Google.</div>
+<div class="note">חדר מסחר v1.0 · נתונים מושהים ועשויים להיות שגויים. כלי לימוד ולא ייעוץ השקעות. אין כאן כסף אמיתי. התיק נשמר בדפדפן שלך, ובענן אם התחברת עם Google.</div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -212,11 +213,12 @@ function render(){const T=totals(),pl=T.tot-START;$("total").textContent=usd(T.t
  $("logEmpty").style.display=P.log.length?"none":"block";if(P.log.length)$("logEmpty").style.display="block",$("logEmpty").textContent=journalScore();renderCrisis();
  $("saveInfo").textContent=P.saved?"נשמר בדפדפן הזה: "+new Date(P.saved).toLocaleString("he-IL")+". להעברה למכשיר אחר: ייצוא או קישור.":"";eq()}
 function trade(side){if(!sel)return;const q=Math.floor(+$("qty").value),px=D.stocks[sel].price,m=$("msg");if(!(q>=1)){m.textContent="כמות לא תקינה";return}
- if(side==="buy"){if(q*px>P.cash+1e-9){m.textContent="אין מספיק כסף דמה";return}const p=P.pos[sel]||{qty:0,avg:0};p.avg=(p.avg*p.qty+px*q)/(p.qty+q);p.qty+=q;P.pos[sel]=p;P.cash-=q*px}
- else{const p=P.pos[sel];if(!p||p.qty<q){m.textContent="אין לך מספיק מניות למכירה";return}p.qty-=q;P.cash+=q*px;if(!p.qty)delete P.pos[sel]}
+ if(side==="buy"){if(q*px>P.cash+1e-9){m.textContent="אין מספיק כסף דמה";return}const p=P.pos[sel]||{qty:0,avg:0};p.avg=(p.avg*p.qty+px*q)/(p.qty+q);p.qty+=q;P.pos[sel]=p;P.cash=+(P.cash-q*px).toFixed(2)}
+ else{const p=P.pos[sel];if(!p||p.qty<q){m.textContent="אין לך מספיק מניות למכירה";return}p.qty-=q;P.cash=+(P.cash+q*px).toFixed(2);if(!p.qty)delete P.pos[sel]}
  P.log.push({t:Date.now(),side,sym:sel,qty:q,px,why:$("why").value.trim()});snap();const ok=save();$("why").value="";m.textContent=ok?"בוצע ונשמר (כסף דמה)":"בוצע, אך לא נשמר";render()}
 $("bRun").onclick=runLab;$("strat").onchange=runLab;
 $("bBuy").onclick=()=>trade("buy");$("bSell").onclick=()=>trade("sell");
+for(const id of["qty","why"])$(id).addEventListener("keydown",e=>{if(e.key==="Enter")trade("buy")});
 $("reset").onclick=()=>{if(confirm("לאפס את תיק הדמה ל-$100,000? כל העסקאות והיומן יימחקו, גם בענן. אפשר לשחזר רק מקובץ ייצוא.")){P=blank();snap();save();render();$("msg").textContent="התיק אופס ל-$100,000"}};
 $("bExp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(P,null,1)],{type:"application/json"}));a.download="trading-room-portfolio.json";a.click()};
 $("bImp").onclick=()=>$("file").click();
@@ -255,7 +257,7 @@ function indicators(){const s=D.stocks[sel],f=v=>v==null?"-":fmt(v),r=s.rsi;
  $("ind").innerHTML=`<div>RSI<b>${r==null?"-":r.toFixed(0)}</b>${rt}</div><div>ממוצע 20<b>${f(s.sma20)}</b>${s.price>s.sma20?"מעל":"מתחת"}</div><div>ממוצע 50<b>${f(s.sma50)}</b>${s.price>s.sma50?"מעל":"מתחת"}</div><div>ממוצע 200<b>${f(s.sma200)}</b>${s.sma200?(s.price>s.sma200?"מעל":"מתחת"):""}</div>`}
 function journalScore(){const buys=P.log.filter(l=>l.side==="buy"&&D.stocks[l.sym]);if(!buys.length)return"";let ok=0,tie=0;for(const l of buys){const p=D.stocks[l.sym].price;if(Math.abs(p-l.px)<.005)tie++;else if(p>l.px)ok++}const n=buys.length-tie;return n?`צדקת ב-${ok} מתוך ${n} קניות (לפי המחיר היום)`:"עוד אין מספיק זמן כדי לדעת מי צדק"}
 
-fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{D=d;$("upd").textContent="עודכן: "+new Date(d.updated).toLocaleString("he-IL")+" · נתונים מושהים";
+fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{D=d;const ageH=(Date.now()-new Date(d.updated).getTime())/36e5;$("upd").textContent="עודכן: "+new Date(d.updated).toLocaleString("he-IL")+" · נתונים מושהים"+(ageH>20?" · לא מהיום":"");if(ageH>20)$("upd").style.color="#fbbf24";
  renderSignals();snap();save();select(Object.keys(d.stocks)[0]);render();leaderboard();fetch("crises.json").then(r=>r.json()).then(c=>{CR=c;renderCrisis()}).catch(()=>{})}).catch(()=>{$("upd").textContent="שגיאה בטעינת נתונים"});
 if(location.search.includes("seed")){addEventListener("load",()=>setTimeout(()=>{if(!Object.keys(P.pos).length){select("NVDA");$("qty").value=25;$("why").value="בדיקה: הסיגנל נראה מעניין";trade("buy");select("MSFT");$("qty").value=10;$("why").value="חדשות חיוביות";trade("buy")}},700))}
 if(location.search.includes("selftest")){addEventListener("load",()=>setTimeout(()=>{const r=[],ok=(n,c)=>r.push((c?"PASS ":"FAIL ")+n);
@@ -276,6 +278,8 @@ if(location.search.includes("selftest")){addEventListener("load",()=>setTimeout(
  ok("auth button present",!!$("bAuth"));
  ok("gate hidden signed-out",$("gate").style.display==="none");
  ok("invite code generator",/^[A-Z2-9]{8}$/.test(newCode()));
+ ok("favicon linked",!!document.querySelector("link[rel=icon]"));
+ ok("staleness line present",$("upd").textContent.includes("עודכן"));
  P=blank();save();document.title=r.join(" | ")},900))}
 </script>
 </body>

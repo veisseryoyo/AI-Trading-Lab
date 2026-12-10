@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0a0e14">
 <meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23161d2a'/%3E%3Cpath d='M4 17l5-5 3 3 7-8' stroke='%235b8cff' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M14 7h5v5' stroke='%235b8cff' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <title>ניהול | חדר מסחר</title>
 <style>
 /* design pass with unslop by Damir Sokolovsky (@heydamir), CC BY 4.0 */
@@ -85,7 +86,7 @@ async function loadAll(){
    const exp=v.expiresAt?new Date(v.expiresAt.toMillis()).toLocaleDateString("he-IL"):"-";
    return `<div class="row"><span style="direction:ltr"><b>${esc(d.id)}</b><div class="sub">${v.uses||0}/${v.maxUses||1} שימושים · תוקף ${exp}${v.revoked?" · מבוטלת":""}</div></span><span class="tools"><button data-c="${esc(d.id)}" class="cp">העתק קישור</button><button data-c="${esc(d.id)}" class="rv sell">בטל</button></span></div>`}).join("");
   $("sInv").textContent=active;$("sUse").textContent=uses;
-  $("invList").querySelectorAll(".cp").forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(location.origin+location.pathname.replace("admin.html","")+"app.html?invite="+b.dataset.c);$("msg").textContent="קישור הזמנה הועתק"});
+  $("invList").querySelectorAll(".cp").forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(location.origin+location.pathname.replace(/admin\.html.*$/,"")+"app.html?invite="+b.dataset.c);$("msg").textContent="קישור הזמנה הועתק"});
   $("invList").querySelectorAll(".rv").forEach(b=>b.onclick=async()=>{await fbDb.doc("invites/"+b.dataset.c).update({revoked:true});loadAll()})}
  catch(e){$("msg").textContent="invites: "+e.message}
  try{const m=await fbDb.collection("members").get();$("sMem").textContent=m.size;

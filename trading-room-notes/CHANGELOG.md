@@ -1,8 +1,46 @@
-## v0.2  mobile fix, Hebrew signals, self-test, bug log
-## v0.1  watchlist of 10, charts, news + sentiment, paper trading, decision journal
-- v0.3 devil's advocate per signal, 50-day average in chart title
-## v0.4  new design (stat tiles, signal cards, range buttons, hover chart), persistence (backup, export/import, transfer link, portfolio value history)
-## v0.5  backtest lab + strategy leaderboard, crisis simulator (2008, 2020), RSI/SMA20/50/200 indicators, Golden/Death Cross and RSI signals, journal scoring, glossary
-## v0.6  Firebase cloud sync: Google sign-in, portfolio saved per-user in Firestore (project trading-room, Tel Aviv region), local browser storage stays as fallback, selftest now 16 checks
-## v0.7  unslop design pass (unslop by Damir Sokolovsky, CC BY 4.0): flat neutral surfaces, one blue accent, purple gradients and glow washes removed, emoji icons replaced with a line icon or plain text, leaderboard numbered
-## v0.8  landing page at the site root (app moved to app.html), clear red "איפוס תיק" button that resets to $100,000 including cloud, verified a brand-new visitor starts clean with no positions
+# CHANGELOG - חדר מסחר (Trading Room)
+
+## v1.0 (2026-12-10)
+- בדיקה חיה מלאה אחרי v0.9: 18/18 selftest, קנייה/מכירה/איפוס דרך הממשק, כללי האבטחה של Firestore נבדקו מבחוץ (כל גישה של גולש לא מחובר נדחית)
+- אייקון אתר (favicon) בשלושת הדפים
+- דף נחיתה: תגיות תיאור ושיתוף (OG) לתצוגה מקדימה בקישור
+- אזהרת נתונים ישנים: אם המחירים לא מהיום (סוף שבוע/חג), שורת העדכון מסומנת בענבר
+- Enter בשדה הכמות או ה"למה" מבצע קנייה
+- עיגון המזומן לסנטים (לא עוד שאריות נקודה צפה)
+- דף 404 ממותג
+- תיקון: קישור הזמנה שהועתק ב-admin נשבר אם הכתובת הייתה בלי .html
+- Selftest: 20 בדיקות
+
+## v0.9 (2026-12-09)
+- מערכת הזמנות: כניסה לענן רק עם קוד הזמנה (שער ב-app.html, claim מאובטח ב-Firestore rules)
+- פאנל ניהול סודי ב-admin.html: יצירה/ביטול של הזמנות, מתג פתיחה/סגירה של הרשמה, סטטיסטיקות, מחיקת מידע של משתמש (רק בעל החשבון)
+- דף נחיתה: ניסוח invite-only כנה + הערת פרטיות
+- כפתור "מחק את המידע שלי" באפליקציה
+- Firestore security rules חדשים שפורסמו: owner/member/invite-claim
+- Selftest: 18 בדיקות
+
+## v0.8 (2026-12-09)
+- דף נחיתה בשורש האתר; האפליקציה עברה ל-app.html
+- כפתור "איפוס תיק" אדום ובולט; אומת שמבקר חדש מתחיל נקי בלי פוזיציות
+
+## v0.7 (2026-12-09)
+- מעבר עיצוב unslop: משטחים שטוחים, הדגש אחד, בלי אימוג'י כאייקונים
+
+## v0.6 (2026-12-09)
+- סנכרון ענן ב-Firebase: כניסה עם Google, תיק לכל משתמש ב-Firestore (פרויקט trading-room, שרת בישראל); אחסון מקומי נשאר כגיבוי
+- Selftest עם 16 בדיקות
+
+## v0.5 (2026-12-09)
+- מעבדת backtest + טבלת מובילים, סימולטור משברים (2008, 2020), אינדיקטורים RSI/SMA20/50/200, Golden/Death Cross, ניקוד יומן, מילון
+
+## v0.4 (2026-12-09)
+- עיצוב חדש, תיק ויומן שמורים בדפדפן, גיבוי, ייצוא/ייבוא, קישור העברה בין מכשירים, היסטוריית שווי תיק
+
+## v0.3 (2026-12-09)
+- עורך דין שטן לכל סיגנל, ממוצע 50 יום בכותרת הגרף
+
+## v0.2 (2026-12-09)
+- תיקוני מובייל, סיגנלים בעברית, self-test, יומן באגים
+
+## v0.1 (2026-12-09)
+- רשימת מעקב של 10, גרפים, חדשות + סנטימנט, מסחר בכסף דמה, יומן החלטות
