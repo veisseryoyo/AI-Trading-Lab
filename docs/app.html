@@ -47,6 +47,9 @@ button.buy{background:#0f3a24;border-color:#1f7a45}button.sell{background:#3d151
 .note{font-size:11px;color:var(--mut);text-align:center;padding:10px 20px 24px}
 .learn{border-bottom:1px dotted var(--mut);cursor:help}
 canvas#eq{width:100%;height:70px;display:block;margin-top:10px}
+.brief{margin:0;padding:0}.brief li{list-style:none;padding:6px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.55}.brief li:first-child{border-top:0}
+.xr{display:grid;grid-template-columns:64px 1fr 56px;align-items:center;gap:8px;padding:4px 0;font-size:13px}.xr .bar{height:8px;border-radius:4px;background:var(--card2);overflow:hidden}.xr .bar span{display:block;height:100%;background:var(--ac)}
+.al{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:13px}.al:first-child{border-top:0}.al .hit{color:var(--up);font-weight:600}.al button{padding:2px 8px;font-size:12px}
 select{font:inherit;background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
 .lab{margin-top:14px}.labg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0}.labg .tile{padding:10px 12px}.labg .v{font-size:19px}
 .ind{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.ind div{background:var(--card2);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--mut)}.ind b{display:block;font-size:15px;color:var(--tx);direction:ltr;text-align:right}
@@ -75,11 +78,14 @@ canvas#bt{width:100%;height:150px;display:block}
     <div class="trade" style="margin-top:0"><input id="gateCode" aria-label="קוד הזמנה" placeholder="קוד הזמנה" style="direction:ltr;text-transform:uppercase"><button id="bClaim" class="buy">מימוש הזמנה</button><button id="bNoCloud">המשך מקומי</button></div>
     <div id="gateMsg" class="sub" style="margin-top:6px"></div></section>
   <div class="sigs" id="sigs"></div>
+  <section class="card" style="margin-bottom:14px"><h2><span>תדריך יומי</span><span class="sub" id="briefDate"></span></h2><ul class="brief" id="brief"></ul><div class="sub" style="margin-top:8px">סיכום אוטומטי של נתוני האתר, כמו "תדריך הבוקר" בפלטפורמות המסחר הגדולות. לא תחזית ולא ייעוץ.</div></section>
   <div class="cols">
     <div class="col">
       <section class="card"><h2><span id="chTitle">גרף</span><span class="ranges" id="ranges"></span></h2>
         <div id="chartBox"><canvas id="chart"></canvas><div id="tip"></div></div>
         <div class="ind" id="ind"></div>
+        <div class="trade"><input id="alertPx" type="number" min="0" step="any" placeholder="מחיר יעד" aria-label="מחיר יעד" style="direction:ltr"><button id="bAlert">התראת מחיר</button></div>
+        <div id="alerts"></div>
         <div class="trade"><input id="qty" type="number" min="1" value="1" aria-label="כמות"><input id="why" class="why" aria-label="סיבה לעסקה" dir="auto" placeholder="סיבה לעסקה"><button class="buy" id="bBuy">קנייה מדומה</button><button class="sell" id="bSell">מכירה מדומה</button></div>
         <div id="msg" role="status"></div></section>
       <section class="card"><h2>מניות במעקב</h2><div class="scroll"><table><thead><tr><th>מניה</th><th class="num">מחיר</th><th class="num">שינוי</th><th><span class="learn" title="נפח מסחר ביחס לממוצע 20 ימים. מעל 1.8 נחשב חריג.">נפח</span></th><th><span class="learn" title="ניקוד פשוט לפי מילים בכותרות החדשות. אינו תחזית.">סנטימנט</span></th><th class="hm">30 יום</th></tr></thead><tbody id="wl"></tbody></table></div></section>
@@ -87,7 +93,7 @@ canvas#bt{width:100%;height:150px;display:block}
     <div class="col">
       <section class="card"><h2><span>התיק שלי</span><span class="tools"><button id="bExp">ייצוא</button><button id="bImp">ייבוא</button><button id="bLink">קישור למכשיר אחר</button><button id="bDelete">מחיקת תיק ויומן</button><button id="reset" class="sell" style="margin-inline-start:auto">איפוס תיק</button></span></h2>
         <div class="scroll"><table><thead><tr><th>מניה</th><th class="num">כמות</th><th class="num">עלות ממוצעת</th><th class="num">רווח/הפסד</th></tr></thead><tbody id="pos"></tbody></table></div>
-        <canvas id="eq"></canvas><div class="sub" id="saveInfo" role="status" style="margin-top:8px"></div><div class="tools" id="syncChoice" hidden><button id="useCloud">טען את התיק מהענן</button><button id="useLocal">החלף את תיק הענן בתיק הזה</button></div>
+        <canvas id="eq"></canvas><div id="xray"></div><div class="sub" id="saveInfo" role="status" style="margin-top:8px"></div><div class="tools" id="syncChoice" hidden><button id="useCloud">טען את התיק מהענן</button><button id="useLocal">החלף את תיק הענן בתיק הזה</button></div>
         <div class="sub" id="deleteStatus" role="status"></div>
         <input type="file" id="file" accept=".json" style="display:none"></section>
       <section class="card"><h2>יומן החלטות</h2><div class="scroll"><table class="jr"><tbody id="log"></tbody></table></div><div class="empty" id="logEmpty">אפשר לתעד את הסיבה לכל עסקה. ההחלטות נשמרות כאן.</div></section>
@@ -114,9 +120,9 @@ const $=id=>document.getElementById(id);
 const fmt=(n,d=2)=>n.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
 const usd=n=>(n<0?"-":"")+"$"+fmt(Math.abs(n));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const blank=()=>({v:2,cash:START,pos:{},log:[],hist:[],created:Date.now(),saved:0});
+const blank=()=>({v:2,cash:START,pos:{},log:[],hist:[],alerts:[],created:Date.now(),saved:0});
 function valid(s){return s&&typeof s==="object"&&typeof s.cash==="number"&&isFinite(s.cash)&&s.pos&&typeof s.pos==="object"&&Array.isArray(s.log)}
-function norm(s){s.hist=Array.isArray(s.hist)?s.hist:[];s.v=2;s.created=s.created||Date.now();return s}
+function norm(s){s.hist=Array.isArray(s.hist)?s.hist:[];s.alerts=Array.isArray(s.alerts)?s.alerts.filter(a=>a&&typeof a.sym==="string"&&isFinite(a.px)):[];s.v=2;s.created=s.created||Date.now();return s}
 function load(){
   const fromHash=()=>{try{if(location.hash.startsWith("#p=")){const o=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))));if(valid(o))return norm(o)}}catch(e){}return null};
   const h=selfTest?null:fromHash();if(h&&confirm("נמצא תיק בקישור. לטעון אותו במקום התיק במכשיר הזה?")){history.replaceState(null,"",location.pathname+location.search);importedFromLink=true;return h}
@@ -272,7 +278,7 @@ function renderWL(){const b=$("wl");b.innerHTML="";for(const [t,s] of Object.ent
  tr.innerHTML=`<td><b>${t}</b><div class="sub hm">${esc(s.name)}</div></td><td class="num">${fmt(s.price)}</td><td class="num ${cls}">${s.changePct>0?"+":""}${s.changePct}%</td><td class="num">${s.volRatio}x</td><td>${senti(s.sentiment)}</td><td class="hm"><canvas class="spark"></canvas></td>`;
  tr.onclick=()=>{select(t);scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"instant":"smooth"})};b.appendChild(tr);const v=s.closes.slice(-30);spark(tr.querySelector("canvas"),v,v.at(-1)>=v[0]?"#2dd47a":"#ff5d6c")}}
 function select(t){sel=t;const s=D.stocks[t],ma=s.closes.slice(-50).reduce((a,b)=>a+b,0)/Math.min(50,s.closes.length);
- $("chTitle").textContent=`\u2066${t} · $${fmt(s.price)}\u2069 · ${s.price>ma?"מעל":"מתחת"} ממוצע 50 יום (${fmt(ma)})`;chart();renderRanges();indicators();runLab();
+ $("chTitle").textContent=`\u2066${t} · $${fmt(s.price)}\u2069 · ${s.price>ma?"מעל":"מתחת"} ממוצע 50 יום (${fmt(ma)})`;chart();renderRanges();indicators();renderAlerts();runLab();
  $("nTitle").textContent=`חדשות על ${t}`;$("news").innerHTML=s.news.length?s.news.map(n=>`<li><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a> ${senti(n.s)}</li>`).join(""):'<li class="empty">לא התקבלו כותרות</li>';renderWL()}
 const STXT={rsi:g=>g.v>=70?`RSI גבוה (${g.v}): המניה "חמה"`:`RSI נמוך (${g.v}): המניה "קרה"`,golden:g=>"Golden Cross: ממוצע 50 חצה מעל 200",death:g=>"Death Cross: ממוצע 50 חצה מתחת ל-200",volume:g=>`נפח מסחר חריג: פי ${g.v} מהממוצע`,move:g=>`תנועה חריגה: \u2066${g.v>0?"+":""}${g.v}%\u2069 (${g.z} סטיות תקן)`,news:g=>g.v>0?"כותרות חדשות בעיקר חיוביות":"כותרות חדשות בעיקר שליליות"};
 const DEVIL={rsi:"RSI גבוה יכול להישאר גבוה זמן רב. זה לא אומר שהמחיר יירד.",golden:"סיגנל איטי שמגיע אחרי שחלק מהעלייה כבר קרה.",death:"סיגנל איטי שמגיע אחרי שחלק מהירידה כבר קרה.",volume:"נפח גבוה יכול להיות יום של דוחות שכבר במחיר. זה לא אומר שהמחיר ימשיך.",move:"תנועות חדות לפעמים חוזרות אחורה. זה לא אומר שהמגמה תימשך.",news:"זה ניקוד מילים בלבד, בלי הבנת הקשר. ייתכן שהחדשות כבר במחיר."};
@@ -285,12 +291,15 @@ function render(){const T=totals(),pl=T.tot-START;$("total").textContent=usd(T.t
  $("pos").innerHTML=rows||'<tr><td colspan="4" class="empty">עדיין אין מניות בתיק. העסקאות המדומות יופיעו כאן.</td></tr>';
  $("log").innerHTML=P.log.slice().reverse().slice(0,40).map(l=>`<tr><td>${new Date(l.t).toLocaleDateString("he-IL")}</td><td class="${l.side==="buy"?"up":"dn"}">${l.side==="buy"?"קנה":"מכר"} ${l.qty} ${esc(l.sym)} ב-${fmt(l.px)}</td><td class="sub"><bdi>${esc(l.why||"")}</bdi></td></tr>`).join("");
  $("logEmpty").style.display=P.log.length?"none":"block";if(P.log.length)$("logEmpty").style.display="block",$("logEmpty").textContent=journalScore();renderCrisis();
- showSaveInfo();eq()}
+ showSaveInfo();eq();if(D){xray();renderBrief()}}
 function trade(side){if(deleting||!sel)return;const q=Math.floor(+$("qty").value),px=D.stocks[sel].price,m=$("msg");if(!(q>=1)){m.textContent="כמות לא תקינה";return}
  if(side==="buy"){if(q*px>P.cash+1e-9){m.textContent="אין מספיק כסף דמה";return}const p=P.pos[sel]||{qty:0,avg:0};p.avg=(p.avg*p.qty+px*q)/(p.qty+q);p.qty+=q;P.pos[sel]=p;P.cash=+(P.cash-q*px).toFixed(2)}
  else{const p=P.pos[sel];if(!p||p.qty<q){m.textContent="אין לך מספיק מניות למכירה";return}p.qty-=q;P.cash=+(P.cash+q*px).toFixed(2);if(!p.qty)delete P.pos[sel]}
  P.log.push({t:Date.now(),side,sym:sel,qty:q,px,why:$("why").value.trim()});snap();const ok=save();$("why").value="";m.textContent=ok?"בוצע ונשמר (כסף דמה)":"בוצע, אך לא נשמר";render()}
 $("bRun").onclick=runLab;$("strat").onchange=runLab;
+$("bAlert").onclick=()=>{if(!D||!sel)return;const px=+$("alertPx").value;if(!(px>0)){$("msg").textContent="מחיר יעד לא תקין";return}
+ const cur=D.stocks[sel].price;P.alerts=P.alerts||[];P.alerts.push({sym:sel,px:+px.toFixed(2),above:px>=cur,hit:false});
+ $("alertPx").value="";const ok=save();renderAlerts();renderBrief();$("msg").textContent=ok?"ההתראה נשמרה. הבדיקה מול נתוני האתר המושהים, בכל פתיחה של הדף":"ההתראה לא נשמרה"};
 $("bBuy").onclick=()=>trade("buy");$("bSell").onclick=()=>trade("sell");
 for(const id of["qty","why"])$(id).addEventListener("keydown",e=>{if(e.key==="Enter")trade("buy")});
 $("reset").onclick=()=>{if(!D||deleting)return;if(confirm("לאפס את תיק הדמה ל-$100,000? האיפוס יחול בדפדפן ויסונכרן לענן רק אם הסנכרון פעיל. אפשר לייצא גיבוי קודם.")){P=blank();snap();const ok=save();render();$("msg").textContent=ok?"התיק אופס ל-$100,000 בדפדפן":"התיק אופס, אך לא נשמר בדפדפן"}};
@@ -326,13 +335,51 @@ function leaderboard(){const names={sma:"חציית ממוצעים 20/50",rsi:"R
 let CR=null;
 function renderCrisis(){if(!CR||!D)return;const T=totals();const nm={"2008":"משבר 2008","2020":"קורונה 2020"};
  $("crisis").innerHTML=Object.entries(CR).map(([k,c])=>{const dd=c.low/c.start-1,v=P.cash+T.inv*(1+dd);return `<div style="display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)"><span>${nm[k]||k}<div class="sub">המדד ירד ${pc(dd)} עד השפל</div></span><span class="num dn" style="font-size:16px"><b>${usd(v)}</b><div class="sub">במקום ${usd(T.tot)}</div></span></div>`}).join("")}
+function briefItems(){const S=Object.entries(D.stocks);if(!S.length)return[];const L=t=>"\u2066"+t+"\u2069";const items=[];
+ const byCh=S.slice().sort((a,b)=>b[1].changePct-a[1].changePct),g=byCh[0],l=byCh.at(-1);
+ const up=S.filter(([,s])=>s.changePct>0).length;
+ items.push(`${up} מתוך ${S.length} המניות במעקב עלו · המזיזה הגדולה: ${L(g[0]+" "+(g[1].changePct>0?"+":"")+g[1].changePct+"%")} · החלשה: ${L(l[0]+" "+l[1].changePct+"%")}`);
+ const hot=S.filter(([,s])=>s.rsi!=null&&s.rsi>=70).map(([t])=>t),cold=S.filter(([,s])=>s.rsi!=null&&s.rsi<=30).map(([t])=>t);
+ if(hot.length)items.push("RSI גבוה (מעל 70): "+hot.map(L).join(", "));
+ if(cold.length)items.push("RSI נמוך (מתחת ל-30): "+cold.map(L).join(", "));
+ const vol=S.filter(([,s])=>s.volRatio>=1.8).map(([t,s])=>t+" (\u00d7"+s.volRatio+")");
+ if(vol.length)items.push("נפח חריג: "+vol.map(L).join(", "));
+ const cr=S.filter(([,s])=>s.cross).map(([t,s])=>t+" ("+(s.cross==="golden"?"Golden Cross":"Death Cross")+")");
+ if(cr.length)items.push("צמתים טכניות: "+cr.map(L).join(", "));
+ const mv=S.filter(([,s])=>Math.abs(s.moveSigma)>=2).map(([t,s])=>t+" ("+(s.moveSigma>0?"+":"")+s.moveSigma+"\u03c3)");
+ if(mv.length)items.push("תנועה חריגה ביחס לרגיל: "+mv.map(L).join(", "));
+ let ps=0,ns=0;for(const [,s] of S)for(const n of s.news||[]){if(n.s>0)ps++;else if(n.s<0)ns++}
+ if(ps||ns)items.push(`סנטימנט כותרות: ${ps} חיוביות מול ${ns} שליליות בכל המעקב`);
+ const hits=(P.alerts||[]).filter(a=>a.hit);if(hits.length)items.push("התראות מחיר שהושגו: "+hits.map(a=>L(a.sym)).join(", "));
+ return items}
+function renderBrief(){const el=$("brief");if(!el)return;el.innerHTML=briefItems().map(i=>`<li>${i}</li>`).join("");$("briefDate").textContent=new Date(D.updated).toLocaleDateString("he-IL")}
+function xray(){const el=$("xray");if(!el)return;const rows=[];
+ for(const [t,p] of Object.entries(P.pos)){const s=D.stocks[t];rows.push([t,(s?s.price:p.avg)*p.qty])}
+ if(!rows.length){el.innerHTML="";return}
+ rows.sort((a,b)=>b[1]-a[1]);const T=totals(),tot=T.tot||1;
+ const bars=rows.map(([t,v])=>`<div class="xr"><bdi dir="ltr"><b>${esc(t)}</b></bdi><div class="bar"><span style="width:${Math.min(100,v/tot*100).toFixed(1)}%"></span></div><span class="num">${(v/tot*100).toFixed(1)}%</span></div>`).join("");
+ const cashRow=`<div class="xr"><b>מזומן</b><div class="bar"><span style="width:${Math.min(100,P.cash/tot*100).toFixed(1)}%;background:var(--mut)"></span></div><span class="num">${(P.cash/tot*100).toFixed(1)}%</span></div>`;
+ let mets="";const holds=Object.entries(P.pos).filter(([t])=>D.stocks[t]);
+ if(holds.length){const n=Math.min(60,...holds.map(([t])=>D.stocks[t].closes.length));
+  if(n>10){const series=[];for(let i=n;i>=1;i--){let v=P.cash;for(const [t,p] of holds)v+=D.stocks[t].closes[D.stocks[t].closes.length-i]*p.qty;series.push(v)}
+   const rets=[];for(let i=1;i<series.length;i++)rets.push(series[i]/series[i-1]-1);
+   const mean=rets.reduce((a,b)=>a+b,0)/rets.length,sd=Math.sqrt(rets.reduce((a,b)=>a+(b-mean)*(b-mean),0)/rets.length);
+   let pk=-Infinity,dd=0;for(const v of series){pk=Math.max(pk,v);dd=Math.min(dd,v/pk-1)}
+   mets=`<div class="sub" style="margin-top:8px">הערכה לפי ההחזקות הנוכחיות לאורך ${n} ימי המסחר האחרונים: תנודתיות יומית ${(sd*100).toFixed(2)}% · ירידה מקסימלית ${(dd*100).toFixed(1)}% · הפוזיציה הגדולה: \u2066${esc(rows[0][0])}\u2069 ${(rows[0][1]/tot*100).toFixed(0)}% מהתיק${rows[0][1]/tot>0.4?" (ריכוז גבוה)":""}</div>`}}
+ el.innerHTML='<h2 style="margin-top:14px">רנטגן תיק</h2>'+bars+cashRow+mets}
+function renderAlerts(){const el=$("alerts");if(!el||!D)return;let changed=false;
+ el.innerHTML=(P.alerts||[]).map((a,i)=>{const s=D.stocks[a.sym];if(!s)return "";
+  if(!a.hit&&((a.above&&s.price>=a.px)||(!a.above&&s.price<=a.px))){a.hit=true;changed=true}
+  return `<div class="al"><span><bdi dir="ltr"><b>${esc(a.sym)}</b> $${fmt(a.px)}</bdi> ${a.above?"ומעלה":"ומטה"} ${a.hit?'<span class="hit">הושג</span>':'<span class="sub">נוכחי <bdi dir="ltr">$'+fmt(s.price)+'</bdi></span>'}</span><button data-i="${i}">מחק</button></div>`}).join("");
+ el.querySelectorAll("button").forEach(b=>b.onclick=()=>{P.alerts.splice(+b.dataset.i,1);save();renderAlerts();renderBrief()});
+ if(changed)save()}
 function indicators(){const s=D.stocks[sel],f=v=>v==null?"-":fmt(v),r=s.rsi;
  const rt=r==null?"":r>=70?"חם מדי":r<=30?"קר מדי":"רגיל";
  $("ind").innerHTML=`<div>RSI<b>${r==null?"-":r.toFixed(0)}</b>${rt}</div><div>ממוצע 20<b>${f(s.sma20)}</b>${s.price>s.sma20?"מעל":"מתחת"}</div><div>ממוצע 50<b>${f(s.sma50)}</b>${s.price>s.sma50?"מעל":"מתחת"}</div><div>ממוצע 200<b>${f(s.sma200)}</b>${s.sma200?(s.price>s.sma200?"מעל":"מתחת"):""}</div>`}
 function journalScore(){const buys=P.log.filter(l=>l.side==="buy"&&D.stocks[l.sym]);if(!buys.length)return"";let ok=0,tie=0;for(const l of buys){const p=D.stocks[l.sym].price;if(Math.abs(p-l.px)<.005)tie++;else if(p>l.px)ok++}const n=buys.length-tie;return n?`${ok} מתוך ${n} קניות מעל מחיר הקנייה, לפי הנתונים האחרונים`:"אין עדיין שינוי במחיר מאז הקנייה"}
 
 fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{D=d;const ageH=(Date.now()-new Date(d.updated).getTime())/36e5;$("upd").textContent="עודכן: "+new Date(d.updated).toLocaleString("he-IL")+" · נתונים מושהים"+(ageH>20?" · העדכון בן יותר מ-20 שעות":"");if(ageH>20)$("upd").style.color="#fbbf24";
- renderSignals();snap();select(Object.keys(d.stocks)[0]);render();leaderboard();fetch("crises.json").then(r=>r.json()).then(c=>{CR=c;renderCrisis()}).catch(()=>{});if(selfTest)runSelfTest()}).catch(()=>{$("upd").textContent="שגיאה בטעינת נתונים"});
+ renderSignals();renderBrief();snap();select(Object.keys(d.stocks)[0]);render();leaderboard();fetch("crises.json").then(r=>r.json()).then(c=>{CR=c;renderCrisis()}).catch(()=>{});if(selfTest)runSelfTest()}).catch(()=>{$("upd").textContent="שגיאה בטעינת נתונים"});
 function runSelfTest(){const r=[],ok=(n,c)=>r.push((c?"PASS ":"FAIL ")+n);
  P=blank();select("AAPL");const px=D.stocks.AAPL.price;
  $("qty").value=10;trade("buy");ok("buy cash",Math.abs(P.cash-(START-10*px))<.01);
@@ -353,6 +400,9 @@ function runSelfTest(){const r=[],ok=(n,c)=>r.push((c?"PASS ":"FAIL ")+n);
  ok("invite code generator",/^[A-Z2-9]{8}$/.test(newCode()));
  ok("favicon linked",!!document.querySelector("link[rel=icon]"));
  ok("staleness line present",$("upd").textContent.includes("עודכן"));
+ {select("AAPL");$("alertPx").value=D.stocks.AAPL.price;$("bAlert").onclick();ok("alert added",P.alerts.length===1);ok("alert triggered",P.alerts[0].hit===true);$("alerts").querySelector("button").click();ok("alert removed",P.alerts.length===0)}
+ ok("brief rendered",$("brief").children.length>=3);
+ $("qty").value=5;trade("buy");ok("xray rendered",$("xray").textContent.includes("רנטגן")&&$("xray").textContent.includes("מזומן"));
  P=blank();save();document.title=r.join(" | ")}
 </script>
 </body>
